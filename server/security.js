@@ -217,7 +217,7 @@ function hotp(secret, counter) {
   return String(((h[o] & 0x7f) << 24 | h[o + 1] << 16 | h[o + 2] << 8 | h[o + 3]) % 1000000).padStart(6, '0');
 }
 const newTotpSecret = () => b32(crypto.randomBytes(20));
-const totpUri = (secret, email) => `otpauth://totp/${encodeURIComponent('Kumud Boutique:' + email)}?secret=${secret}&issuer=${encodeURIComponent('Kumud Boutique')}&digits=6&period=30`;
+const totpUri = (secret, email) => `otpauth://totp/${encodeURIComponent('The Kumud Boutique:' + email)}?secret=${secret}&issuer=${encodeURIComponent('The Kumud Boutique')}&digits=6&period=30`;
 function verifyTotp(userRow, code) {
   const secret = unseal(userRow.totp_secret); code = String(code || '').replace(/\s/g, '');
   if (!secret || !/^\d{6}$/.test(code)) return false;

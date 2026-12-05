@@ -261,7 +261,7 @@ function seed() {
     let adminPw = process.env.ADMIN_PASSWORD;
     if (!adminPw && process.env.NODE_ENV === 'production') { adminPw = crypto.randomBytes(15).toString('base64url'); console.log(`[security] ADMIN_PASSWORD not set. Generated a one-time admin password for ${adminEmail}: ${adminPw}  (change it after signing in)`); }
     const { salt, hash } = hashPassword(adminPw || 'Admin@12345');
-    db.prepare("INSERT INTO users(name,email,salt,hash,role) VALUES('Kumud Admin',?,?,?, 'admin')").run(adminEmail, salt, hash);
+    db.prepare("INSERT INTO users(name,email,salt,hash,role) VALUES('The Kumud Boutique Admin',?,?,?, 'admin')").run(adminEmail, salt, hash);
   }
 }
 seed();

@@ -69,7 +69,7 @@ export default async function shop({ el, query, onLeave }) {
     $('#activeChips', el).innerHTML = chips.length ? html`${chips.map(([k, l]) => html`<button class="chip-x" data-action="chip-remove" data-k="${k}">${l} ${icon('close')}</button>`)}<button class="chip-clear" data-action="filters-clear">Clear all</button>`.s : '';
     const fc = $('#filterCount', el); fc.hidden = !chips.length; fc.textContent = chips.length;
     $('#shopTitle', el).textContent = f.q ? `Results for “${f.q}”` : f.collection || f.category || 'All pieces';
-    document.title = `${$('#shopTitle', el).textContent} — Kumud Boutique`;
+    document.title = `${$('#shopTitle', el).textContent} — The Kumud Boutique`;
     try {
       const r = await get('/products?' + apiQS()); if (mine !== seq) return;
       $('#resultCount', el).textContent = `${r.total} piece${r.total === 1 ? '' : 's'}`;

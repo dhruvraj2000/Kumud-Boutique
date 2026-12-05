@@ -67,7 +67,7 @@ router.post('/auth/forgot', limit('forgot', 5, 10 * 60000), (req, res) => {
     db.prepare('INSERT INTO password_resets(token_hash,user_id,expires_at) VALUES(?,?,?)').run(sha(token), u.id, Date.now() + 3600000);
     const base = (process.env.BASE_URL || `${req.protocol}://${req.headers.host}`).replace(/\/$/, ''), link = `${base}/#/reset?token=${token}`;
     logEvent('password_reset_requested', 'info', req, { userId: u.id, email });
-    send('email', u.email, 'Reset your Kumud Boutique password', `Hello ${u.name},\n\nUse this link to choose a new password (valid for 1 hour):\n${link}\n\nIf you did not ask for this, you can ignore this email — your password has not changed.`);
+    send('email', u.email, 'Reset your The Kumud Boutique password', `Hello ${u.name},\n\nUse this link to choose a new password (valid for 1 hour):\n${link}\n\nIf you did not ask for this, you can ignore this email — your password has not changed.`);
     if (!S.PROD && !process.env.RESEND_API_KEY) console.log('[dev] password reset link for', email, '→', link);
   }
   res.json({ ok: true, message: 'If an account exists for that email, a reset link is on its way.' });   // same answer either way

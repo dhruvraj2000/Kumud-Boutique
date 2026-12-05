@@ -98,7 +98,7 @@ export async function pinPicker(host, { initial, onPick }) {
 export async function routeMap(host, { dest, store, courier, route = true }) {
   const maps = await loadMaps(), map = await makeMap(host, dest || store || { lat: 22, lng: 79 }, dest ? 13 : 5), bounds = new maps.LatLngBounds();
   if (dest) { await makeMarker(map, dest, { title: 'Delivery address', glyph: '⌂' }); bounds.extend(dest); }
-  if (store) { await makeMarker(map, store, { title: 'Kumud Boutique', color: '#3a1030', glyph: 'K' }); bounds.extend(store); }
+  if (store) { await makeMarker(map, store, { title: 'The Kumud Boutique', color: '#3a1030', glyph: 'K' }); bounds.extend(store); }
   let cm = null, renderer = null, directions = null;
   const draw = async (from, to) => {
     if (!route || !from || !to) return;

@@ -21,9 +21,9 @@ export default async function auth({ el, params, query }) {
       <button class="btn btn-primary btn-block" type="submit">${reg ? 'Create account' : 'Sign in'}</button>`;
   const tabs = mode === 'forgot' || mode === 'reset' ? '' : html`<div class="tabs" role="tablist"><a href="#/login?next=${nq}" class="${reg ? '' : 'on'}" role="tab">Sign in</a><a href="#/register?next=${nq}" class="${reg ? 'on' : ''}" role="tab">Create account</a></div>`;
   render(el, html`<section class="wrap auth">
-    <div class="auth-art"><div class="arch"><img src="/assets/atelier/atelier-indigo.webp" alt="" width="700" height="1244"></div><p class="eyebrow">Kumud Boutique</p><h2>${TITLES[mode]}</h2><p>Track orders, save favourites and check out in a few taps.</p></div>
+    <div class="auth-art"><div class="arch"><img src="/assets/atelier/atelier-indigo.webp" alt="" width="700" height="1244"></div><p class="eyebrow">The Kumud Boutique</p><h2>${TITLES[mode]}</h2><p>Track orders, save favourites and check out in a few taps.</p></div>
     <div class="auth-card">${tabs}<form id="authForm" novalidate>${form}</form>
-    <p class="switch">${reg ? html`Already have an account? <a href="#/login?next=${nq}">Sign in</a>` : mode === 'login' ? html`New to Kumud? <a href="#/register?next=${nq}">Create an account</a>` : html`<a href="#/login">Back to sign in</a>`}</p></div></section>`);
+    <p class="switch">${reg ? html`Already have an account? <a href="#/login?next=${nq}">Sign in</a>` : mode === 'login' ? html`New to The Kumud Boutique? <a href="#/register?next=${nq}">Create an account</a>` : html`<a href="#/login">Back to sign in</a>`}</p></div></section>`);
   const sp = $('.show-pw', el); if (sp) sp.addEventListener('click', e => { const i = $('#pw', el), s = i.type === 'password'; i.type = s ? 'text' : 'password'; e.target.textContent = s ? 'Hide' : 'Show'; });
   onSubmit($('#authForm', el), async (d, f) => {
     if (mode === 'forgot') { const r = await post('/auth/forgot', d); render($('.auth-card', el), html`<h3>Check your email</h3><p>${r.message}</p><p class="switch"><a href="#/login">Back to sign in</a></p>`); return; }
@@ -32,7 +32,7 @@ export default async function auth({ el, params, query }) {
     try { r = await post(reg ? '/auth/register' : '/auth/login', d); }
     catch (e) { if (e.data && e.data.mfaRequired) { $('#mfaRow', f).hidden = false; showFieldError(f, 'code', e.message); return; } throw e; }
     setUser(r.user, r.csrf); await loadUser();
-    toast(reg ? `Welcome to Kumud, ${r.user.name.split(' ')[0]} ✦` : `Welcome back, ${r.user.name.split(' ')[0]}`);
+    toast(reg ? `Welcome to The Kumud Boutique, ${r.user.name.split(' ')[0]} ✦` : `Welcome back, ${r.user.name.split(' ')[0]}`);
     go(r.mfaSetupRequired ? '/admin/security' : next.startsWith('/') ? next : '/account');
   }, mode === 'forgot' ? 'Sending…' : mode === 'reset' ? 'Saving…' : reg ? 'Creating…' : 'Signing in…');
   return TITLES[mode];

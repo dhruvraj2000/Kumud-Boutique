@@ -88,12 +88,12 @@ export default async function home({ el, onLeave }) {
     </div>
   </section>
 
-  <section class="sstory" aria-label="Kumud story">
+  <section class="sstory" aria-label="The Kumud Boutique story">
     <div class="ss-stage">
       <div class="ss-bg ss-bg2" data-ss="bg2"></div>
       <div class="ss-bg ss-bg3" data-ss="bg3"></div>
       <div class="ss-spark" data-ss="spark" aria-hidden="true"></div>
-      <h2 class="ss-title" data-ss="title">KUMUD</h2>
+      <h2 class="ss-title" data-ss="title">THE KUMUD<br>BOUTIQUE</h2>
       <div class="ss-marq" data-ss="marq" aria-hidden="true"><span>AJRAKH ✦ INDIGO DABU ✦ MIRROR WORK ✦ BANDHANI ✦ AJRAKH ✦ INDIGO DABU ✦ MIRROR WORK ✦ BANDHANI ✦</span></div>
       <div class="ss-seal" data-ss="seal" aria-hidden="true"><svg viewBox="0 0 400 400"><defs><path id="ssc" d="M200 200m-178 0a178 178 0 1 1 356 0a178 178 0 1 1-356 0"/></defs><text><textPath href="#ssc">HANDBLOCK PRINTED ✦ MADE TO MEASURE ✦ UDAIPUR ✦ HANDBLOCK PRINTED ✦ MADE TO MEASURE ✦ UDAIPUR ✦</textPath></text></svg></div>
       <ol class="ss-dots" data-ss="dots" aria-hidden="true"><li></li><li></li><li></li></ol>
@@ -185,13 +185,13 @@ export default async function home({ el, onLeave }) {
   <section class="story">
     <div class="wrap story-grid">
       <div class="story-media" data-reveal>
-        <figure class="arch-frame a"><img src="/assets/atelier/atelier-black.webp" alt="A Kumud skirt and Ajrakh choli on a mannequin in the studio" loading="lazy" width="800" height="1067"></figure>
-        <figure class="arch-frame b"><img src="/assets/atelier/atelier-white.webp" alt="White patchwork lehenga displayed in the Kumud boutique" loading="lazy" width="800" height="1067"></figure>
+        <figure class="arch-frame a"><img src="/assets/atelier/atelier-black.webp" alt="A skirt from The Kumud Boutique and Ajrakh choli on a mannequin in the studio" loading="lazy" width="800" height="1067"></figure>
+        <figure class="arch-frame b"><img src="/assets/atelier/atelier-white.webp" alt="White patchwork lehenga displayed in The Kumud Boutique" loading="lazy" width="800" height="1067"></figure>
       </div>
       <div class="story-copy" data-reveal>
         <p class="eyebrow">From our atelier</p>
         <h2>Cut, printed and finished by <em>hand</em>.</h2>
-        <p>Every Kumud piece begins with a block, a bolt of cloth and a pattern we have loved for years. Ajrakh reds, indigo dabu and fine black-ground prints are finished with mirror work, cowrie shells and hand-tied tassels.</p>
+        <p>Every piece at The Kumud Boutique begins with a block, a bolt of cloth and a pattern we have loved for years. Ajrakh reds, indigo dabu and fine black-ground prints are finished with mirror work, cowrie shells and hand-tied tassels.</p>
         <p>Tell us your measurements and we adjust the choli, blouse length and skirt to fit you — at no extra charge.</p>
         <ol class="steps"><li><b>Choose</b><span>Pick a piece and size</span></li><li><b>Fit</b><span>Share measurements</span></li><li><b>Finish</b><span>Tailored in our atelier</span></li><li><b>Deliver</b><span>Tracked to your door</span></li></ol>
         <a class="btn btn-primary" href="#/about">Our story ${icon('arrow')}</a>
@@ -258,7 +258,7 @@ export default async function home({ el, onLeave }) {
     const dz = el.querySelector('.designer');
     if (dz) {
       dz.addEventListener('design', e => {
-        const wa = dz.querySelector('[data-wa]'), href = waLink(`Hi Kumud! I designed this in your 3D studio: ${e.detail.summary}. Can you make it for me?`);
+        const wa = dz.querySelector('[data-wa]'), href = waLink(`Hello The Kumud Boutique! I designed this in your 3D studio: ${e.detail.summary}. Can you make it for me?`);
         wa.hidden = !href; if (href) wa.href = href;
       });
       const io = new IntersectionObserver(async ([e]) => {

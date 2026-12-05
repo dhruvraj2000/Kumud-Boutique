@@ -1,4 +1,4 @@
-// Kumud Boutique admin portal. Every dynamic value goes through the escaping `html` tag from core.js.
+// The Kumud Boutique admin portal. Every dynamic value goes through the escaping `html` tag from core.js.
 import { html, render, money } from '/js/core.js';
 
 const app = document.getElementById('app');
@@ -33,7 +33,7 @@ const optsOf = (list, sel) => list.map(i => html`<option value="${i.id}" ${Strin
 /* ---------- shell ---------- */
 const NAV = [['#/', 'Dashboard'], ['#/bookings', 'Bookings'], ['#/customers', 'Customers'], ['#/rates', 'Rates'], ['#/items', 'Items'], ['#/slots', 'Slots & blocked dates'], ['#/festivals', 'Festival sales'], ['#/coupons', 'Coupons']];
 function shell(content, path) {
-  render(app, html`<div class="shell"><nav class="side"><h1>Kumud Boutique</h1>
+  render(app, html`<div class="shell"><nav class="side"><h1>The Kumud Boutique</h1>
     ${NAV.map(([h, l]) => html`<a href="${h}" class="${path === h ? 'on' : ''}">${l}</a>`)}
     <div class="who">${admin.name}<br>${admin.email}</div><button class="ghost" data-act="logout">Sign out</button></nav>
     <main>${content}</main></div>`);

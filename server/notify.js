@@ -47,13 +47,13 @@ function alertAdmin(severity, title, body = '') {
   if (lastAlert.get(k) > now - 600000) return;
   lastAlert.set(k, now);
   db.prepare('INSERT INTO admin_alerts(ts,severity,title,body) VALUES(?,?,?,?)').run(now, severity, title, body);
-  if (process.env.ALERT_EMAIL) send('email', process.env.ALERT_EMAIL, `[Kumud Boutique ${severity}] ${title}`, body || title);
+  if (process.env.ALERT_EMAIL) send('email', process.env.ALERT_EMAIL, `[The Kumud Boutique ${severity}] ${title}`, body || title);
   if (process.env.ALERT_WEBHOOK_URL) post(process.env.ALERT_WEBHOOK_URL, {}, { text: `[${severity}] ${title}\n${body}` }).catch(() => {});
 }
 
 // Customer order updates on every channel we have an address for.
 function orderUpdate(order, headline, detail = '') {
-  const text = `Kumud Boutique — ${headline}\nOrder ${order.number}${order.trackingId ? ' · Tracking ' + order.trackingId : ''}${detail ? '\n' + detail : ''}`;
+  const text = `The Kumud Boutique — ${headline}\nOrder ${order.number}${order.trackingId ? ' · Tracking ' + order.trackingId : ''}${detail ? '\n' + detail : ''}`;
   send('email', order.email, `${headline} · ${order.number}`, text, order.number);
   send('sms', order.phone, headline, text, order.number);
   send('whatsapp', order.phone, headline, text, order.number);

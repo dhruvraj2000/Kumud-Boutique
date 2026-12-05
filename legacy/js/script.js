@@ -1,4 +1,4 @@
-/* Kumud Fashion Design — interactions */
+/* The Kumud Boutique — interactions */
 (function(){
   "use strict";
 

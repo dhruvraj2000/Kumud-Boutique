@@ -1,4 +1,4 @@
-# Kumud Boutique — storefront
+# The Kumud Boutique — storefront
 
 Premium handblock-print fashion e-commerce site (Node.js + SQLite, vanilla JS front end).
 

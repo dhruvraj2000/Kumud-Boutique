@@ -49,7 +49,7 @@ export default async function product({ el, params, onLeave }) {
           <button class="wish-lg ${state.wish.has(p.id) ? 'on' : ''}" data-action="wish" data-id="${p.id}" aria-pressed="${state.wish.has(p.id)}" aria-label="Save to wishlist">${icon('heart')}</button>
         </div>
         ${sold ? '' : html`<button class="btn btn-ghost btn-block" data-action="buy-now">Buy it now</button>`}
-        ${waLink('x') ? html`<a class="wa-ask" id="waAsk" href="${waLink(`Hi Kumud! I'd like to know more about the ${p.name}. ${pageUrl('#/product/' + p.slug)}`)}" target="_blank" rel="noopener">${icon('whatsapp')}<span><b>Ask about this piece on WhatsApp</b><small>Fit, fabric, custom colours — we usually reply within the hour</small></span></a>` : ''}
+        ${waLink('x') ? html`<a class="wa-ask" id="waAsk" href="${waLink(`Hello The Kumud Boutique! I'd like to know more about the ${p.name}. ${pageUrl('#/product/' + p.slug)}`)}" target="_blank" rel="noopener">${icon('whatsapp')}<span><b>Ask about this piece on WhatsApp</b><small>Fit, fabric, custom colours — we usually reply within the hour</small></span></a>` : ''}
         ${twin && twin.inStock ? html`<section class="twin-box" aria-labelledby="twh">
           <div class="twin-art"><img src="${thumb(twin.images[0])}" alt="" width="600" height="750" loading="lazy"><span class="twin-badge">${icon('sparkle')} Twinning</span></div>
           <div class="twin-info"><p class="eyebrow">${p.kids ? 'Match with Mum' : 'Twin with your little one'}</p><h3 id="twh"><a href="#/product/${twin.slug}">${twin.name}</a></h3>
@@ -112,7 +112,7 @@ export default async function product({ el, params, onLeave }) {
   /* ---- buying ---- */
   const sizeMsg = $('#sizeMsg', el), addBtn = $('#addBtn', el);
   const waAsk = $('#waAsk', el);
-  $('#sizes', el).addEventListener('change', e => { size = e.target.value; if (waAsk) waAsk.href = waLink(`Hi Kumud! I'd like to order the ${p.name} in size ${size}. ${pageUrl('#/product/' + p.slug)}`); sizeMsg.textContent = p.stock[size] <= 3 ? `Hurry — only ${p.stock[size]} left in ${size}.` : ''; sizeMsg.className = 'size-msg'; $('#sizes', el).classList.remove('shake'); });
+  $('#sizes', el).addEventListener('change', e => { size = e.target.value; if (waAsk) waAsk.href = waLink(`Hello The Kumud Boutique! I'd like to order the ${p.name} in size ${size}. ${pageUrl('#/product/' + p.slug)}`); sizeMsg.textContent = p.stock[size] <= 3 ? `Hurry — only ${p.stock[size]} left in ${size}.` : ''; sizeMsg.className = 'size-msg'; $('#sizes', el).classList.remove('shake'); });
   const needSize = () => {
     if (size) return false;
     sizeMsg.textContent = 'Please select a size to continue.'; sizeMsg.className = 'size-msg err';
@@ -171,7 +171,7 @@ export default async function product({ el, params, onLeave }) {
 
   // structured data for search engines
   const ld = document.createElement('script'); ld.type = 'application/ld+json';
-  ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: p.name, image: p.images.map(i => location.origin + i), description: p.description, brand: { '@type': 'Brand', name: 'Kumud Boutique' }, offers: { '@type': 'Offer', priceCurrency: 'INR', price: p.price, availability: p.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' }, ...(p.reviews ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: p.rating, reviewCount: p.reviews } } : {}) });
+  ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: p.name, image: p.images.map(i => location.origin + i), description: p.description, brand: { '@type': 'Brand', name: 'The Kumud Boutique' }, offers: { '@type': 'Offer', priceCurrency: 'INR', price: p.price, availability: p.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' }, ...(p.reviews ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: p.rating, reviewCount: p.reviews } } : {}) });
   document.head.appendChild(ld);
   onLeave(() => delete actions['add-pair']);
   onLeave(() => { ld.remove(); io.disconnect(); lbClose(); window.removeEventListener('kb:wish', syncWish); document.body.classList.remove('locked'); ['g-go', 'g-next', 'g-prev', 'lightbox', 'lb-close', 'lb-next', 'lb-prev', 'q-inc', 'q-dec', 'add', 'sticky-add', 'buy-now', 'size-guide', 'modal-close', 'to-reviews'].forEach(k => delete actions[k]); });

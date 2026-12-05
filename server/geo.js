@@ -5,7 +5,7 @@
 const { getSetting } = require('./db');
 
 const STORE = {
-  name: 'Kumud Boutique, Dewali, Udaipur',
+  name: 'The Kumud Boutique, Dewali, Udaipur',
   lat: Number(process.env.STORE_LAT) || 24.5854, lng: Number(process.env.STORE_LNG) || 73.7125
 };
 const ROAD_FACTOR = 1.3;

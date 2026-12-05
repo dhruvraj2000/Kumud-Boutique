@@ -147,7 +147,7 @@ function notifyEnquiry(q) {
   const body = `${q.name} · ${q.email}${q.phone ? ' · ' + q.phone : ''}\n${q.topic ? q.topic + '\n' : ''}${q.message.slice(0, 300)}`;
   alertAdmin('info', `New enquiry from ${q.name} (#${q.id})`, body);                     // in-app + ALERT_EMAIL + ALERT_WEBHOOK_URL when configured
   const wa = String(getSetting('whatsapp') || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
-  if (wa.length === 10) send('whatsapp', wa, 'New enquiry', `Kumud Boutique — new enquiry\n${body}`);
+  if (wa.length === 10) send('whatsapp', wa, 'New enquiry', `The Kumud Boutique — new enquiry\n${body}`);
 }
 
 module.exports = { router, notifyEnquiry, VID };

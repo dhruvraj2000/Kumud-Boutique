@@ -39,7 +39,7 @@ async function route() {
     render(app, html`<section class="wrap page-narrow empty"><h1>We hit a snag</h1><p>${err.message || 'Something went wrong.'}</p><button class="btn btn-primary" data-action="reload">Try again</button></section>`);
   }
   if (token !== navToken) return;
-  document.title = title ? `${title} — Kumud Boutique` : 'Kumud Boutique — Handblock-Printed Lehengas & Festive Wear';
+  document.title = title ? `${title} — The Kumud Boutique` : 'The Kumud Boutique — Handblock-Printed Lehengas & Festive Wear';
   setActiveNav(path, query);
   if (!ctx.keepScroll) window.scrollTo({ top: 0, behavior: 'instant' });
   lastPath = path;
@@ -107,7 +107,7 @@ async function renderDrawer() {
       <ul class="dlist">${state.cart.map(line)}</ul>
       <footer class="dfoot"><p class="drow"><span>Subtotal</span><b>${money(local)}</b></p><p class="dnote">Shipping and coupons are applied at checkout.</p>
         <a class="btn btn-primary btn-block" href="#/checkout" data-action="close-all">Checkout ${icon('arrow')}</a><a class="btn btn-ghost btn-block" href="#/cart" data-action="close-all">View full bag</a>
-        ${waLink('x') ? html`<a class="wa-order" href="${waLink(['Hi Kumud! I would like to order:', ...state.cart.map(l => `• ${l.name} — size ${l.size} × ${l.qty}`), `Bag total: ${money(local)}`].join('\n'))}" target="_blank" rel="noopener">${icon('whatsapp')} Prefer to order on WhatsApp?</a>` : ''}</footer>`}`);
+        ${waLink('x') ? html`<a class="wa-order" href="${waLink(['Hello The Kumud Boutique! I would like to order:', ...state.cart.map(l => `• ${l.name} — size ${l.size} × ${l.qty}`), `Bag total: ${money(local)}`].join('\n'))}" target="_blank" rel="noopener">${icon('whatsapp')} Prefer to order on WhatsApp?</a>` : ''}</footer>`}`);
 }
 export async function openCart() {
   await renderDrawer(); openLayerEl(drawer);
@@ -127,7 +127,7 @@ function updateBadges() {
 /* ---------- WhatsApp chat button ---------- */
 const waFab = $('#waFab');
 function syncWa() {
-  const href = waLink('Hi Kumud! I have a question about ' + (location.hash.startsWith('#/product/') ? document.title.replace(' — Kumud Boutique', '') + ' ' + pageUrl(location.hash) : 'your collection.'));
+  const href = waLink('Hello The Kumud Boutique! I have a question about ' + (location.hash.startsWith('#/product/') ? document.title.replace(' — The Kumud Boutique', '') + ' ' + pageUrl(location.hash) : 'your collection.'));
   waFab.hidden = !href; if (href) waFab.href = href;
 }
 window.addEventListener('kb:meta', syncWa); window.addEventListener('hashchange', () => setTimeout(syncWa, 700));

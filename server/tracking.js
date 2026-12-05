@@ -174,7 +174,7 @@ function build({ canView }) {
 
   // Printable tax-invoice (save as PDF from the browser). Authorised exactly like viewing the order.
   router.get('/orders/:number/invoice', ownOrder, (req, res) => {
-    const o = req.order, a = JSON.parse(o.address), its = items(o.id), seller = { name: getSetting('sellerName') || 'Kumud Boutique Fashion Design', addr: getSetting('sellerAddress') || 'Dewali, Udaipur, Rajasthan, India', gstin: getSetting('gstin') };
+    const o = req.order, a = JSON.parse(o.address), its = items(o.id), seller = { name: getSetting('sellerName') || 'The Kumud Boutique', addr: getSetting('sellerAddress') || 'Dewali, Udaipur, Rajasthan, India', gstin: getSetting('gstin') };
     const inr = n => '₹' + Number(n).toLocaleString('en-IN'), tax = o.tax || 0;
     res.setHeader('Cache-Control', 'no-store'); res.type('html');
     if (req.query.download) res.setHeader('Content-Disposition', `attachment; filename="invoice-${o.number}.html"`);

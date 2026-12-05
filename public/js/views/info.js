@@ -5,20 +5,20 @@ const head = (t, sub) => html`<section class="wrap page-head"><nav class="crumbs
 
 const PAGES = {
   about: () => html`${head('Our story')}
-    <section class="wrap about"><div class="about-art" data-reveal><figure class="arch-frame a"><img src="/assets/atelier/atelier-wide.webp" alt="Inside the Kumud Boutique showroom" width="900" height="900"></figure></div>
-    <div class="about-copy" data-reveal><p class="eyebrow">Kumud Fashion Design</p><h2>Tradition, <em>tailored</em> to you.</h2>
-      <p>Kumud began with a simple idea: festive wear should feel as personal as it looks. We work with Ajrakh, indigo dabu and black-ground block prints — patterns that have travelled for generations — and finish each piece with mirror work, cowrie shells, lace and tassels.</p>
+    <section class="wrap about"><div class="about-art" data-reveal><figure class="arch-frame a"><img src="/assets/atelier/atelier-wide.webp" alt="Inside The Kumud Boutique showroom" width="900" height="900"></figure></div>
+    <div class="about-copy" data-reveal><p class="eyebrow">The Kumud Boutique</p><h2>Tradition, <em>tailored</em> to you.</h2>
+      <p>The Kumud Boutique began with a simple idea: festive wear should feel as personal as it looks. We work with Ajrakh, indigo dabu and black-ground block prints — patterns that have travelled for generations — and finish each piece with mirror work, cowrie shells, lace and tassels.</p>
       <p>Every lehenga leaves our atelier fitted to the person who will wear it. Tell us your measurements and we adjust the choli, blouse length and waist at no extra charge.</p>
       <ul class="vals"><li>${icon('sparkle')}<div><b>Handblock prints</b><span>Classic Ajrakh, indigo and noir motifs.</span></div></li><li>${icon('scissors')}<div><b>Made to measure</b><span>Free fit adjustments on every piece.</span></div></li><li>${icon('box')}<div><b>Careful packing</b><span>Wrapped in muslin and tracked to your door.</span></div></li></ul>
       <a class="btn btn-primary" href="#/shop">Explore the collection ${icon('arrow')}</a></div></section>`,
-  designer: () => html`${head('The designer & atelier', 'Where every Kumud piece is imagined, printed and fitted.')}
-    <section class="wrap about"><div class="about-art" data-reveal><figure class="arch-frame a"><img src="/assets/atelier/atelier-black.webp" alt="Kumud atelier studio" width="800" height="1067" loading="lazy"></figure></div>
-    <div class="about-copy" data-reveal><p class="eyebrow">Kumud Fashion Design · Udaipur</p><h2>Designed in Udaipur, <em>fitted</em> for you.</h2>
-      <p>Kumud is a one-roof fashion design studio: concept, block selection, printing, tailoring and finishing all happen in our atelier, so every piece can be shaped around the person who will wear it.</p>
+  designer: () => html`${head('The designer & atelier', 'Where every piece at The Kumud Boutique is imagined, printed and fitted.')}
+    <section class="wrap about"><div class="about-art" data-reveal><figure class="arch-frame a"><img src="/assets/atelier/atelier-black.webp" alt="The Kumud Boutique atelier studio" width="800" height="1067" loading="lazy"></figure></div>
+    <div class="about-copy" data-reveal><p class="eyebrow">The Kumud Boutique · Udaipur</p><h2>Designed in Udaipur, <em>fitted</em> for you.</h2>
+      <p>The Kumud Boutique is a one-roof fashion design studio: concept, block selection, printing, tailoring and finishing all happen in our atelier, so every piece can be shaped around the person who will wear it.</p>
       <p>We take bespoke work for weddings, sangeets, festivals and gifting — from a single lehenga to a coordinated family set.</p>
       <ul class="vals"><li>${icon('sparkle')}<div><b>Concept &amp; colour</b><span>Palette, motif and silhouette planned with you.</span></div></li><li>${icon('scissors')}<div><b>Pattern &amp; tailoring</b><span>Cut to your measurements, not a size chart.</span></div></li><li>${icon('swap')}<div><b>Fittings &amp; alterations</b><span>Adjustments included before the piece leaves us.</span></div></li></ul>
       <div class="hero-cta"><a class="btn btn-primary" href="#/custom">Start a custom design ${icon('arrow')}</a><a class="btn btn-ghost" href="#/book">Book an appointment</a></div></div></section>
-    <section class="wrap section"><header class="sec-head center" data-reveal><p class="eyebrow">How a Kumud piece is made</p><h2>From sketch to <em>doorstep</em></h2></header>
+    <section class="wrap section"><header class="sec-head center" data-reveal><p class="eyebrow">How our pieces are made</p><h2>From sketch to <em>doorstep</em></h2></header>
       <ol class="steps proc">${[['Consult', 'Share the occasion, colours, budget and timeline.'], ['Design', 'We propose silhouette, print and trims.'], ['Block-print', 'Fabric is hand-printed in Ajrakh, indigo or noir.'], ['Tailor', 'Cut and stitched to your measurements.'], ['Fit and finish', 'Mirror work, tassels and a final fit check.'], ['Deliver', 'Wrapped in muslin and tracked to you.']].map(([t, d], i) => html`<li data-reveal style="--i:${i}"><b>${String(i + 1).padStart(2, '0')} · ${t}</b><span>${d}</span></li>`)}</ol></section>
     <section class="wrap section"><div class="cta-band" data-reveal><div><p class="eyebrow light">Bespoke</p><h2>Have a design in mind?</h2><p>Send us a reference link and your occasion — we will reply within one working day.</p></div><a class="btn btn-gold" href="#/custom">Request a custom design ${icon('arrow')}</a></div></section>`,
   care: () => html`${head('Fabric & care', 'Handblock-printed pieces last for years when they are looked after.')}<section class="wrap prose">

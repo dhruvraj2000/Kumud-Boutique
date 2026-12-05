@@ -153,7 +153,7 @@ export async function payOnline(number, emailQs = '') {
   const c = await post(`/orders/${number}/pay${emailQs}`);
   return new Promise((resolve, reject) => {
     const rz = new window.Razorpay({
-      key: c.keyId, order_id: c.orderId, amount: c.amount, currency: 'INR', name: 'Kumud Boutique', description: 'Order ' + number,
+      key: c.keyId, order_id: c.orderId, amount: c.amount, currency: 'INR', name: 'The Kumud Boutique', description: 'Order ' + number,
       prefill: { email: c.email, contact: c.phone }, theme: { color: '#3a1030' },
       handler: async r => { try { await post(`/orders/${number}/verify${emailQs}`, r); resolve(true); } catch (e) { reject(e); } },
       modal: { ondismiss: () => resolve(false) }

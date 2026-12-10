@@ -1030,3 +1030,4 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ship-hist{margin:4px 0 10px;font-size:.85rem}.ship-hist summary{cursor:pointer;color:var(--rose-deep)}.ship-hist .tl-log li{flex-wrap:wrap}
 @media (max-width:720px){.cour-row{grid-template-columns:1fr 1fr}.cour-row .grow{grid-column:1/-1}}
 #courierPanel.settings{max-width:980px;margin-top:18px}
+.ship-form .two{align-items:start}

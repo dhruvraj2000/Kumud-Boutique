@@ -199,3 +199,17 @@ test('admin manages the courier list safely', async () => {
   assert.equal((await put({ couriers: SHIP.DEFAULT_COURIERS })).s, 200);
   db.prepare("DELETE FROM settings WHERE key='couriers'").run();
 });
+
+test('India Post and Blue Dart numbers must match the courier format', async () => {
+  const o = await place(), url = `/api/admin/orders/${o.number}/shipment`;
+  for (const [code, n] of [['indiapost', 'DL-12345'], ['indiapost', 'EE12345678IN'], ['indiapost', 'EE1234567890IN'], ['indiapost', '1E123456789IN'], ['bluedart', '1234567'], ['bluedart', 'AB12345678'], ['bluedart', '123456789012']]) {
+    const r = await admin('POST', url, { ...SHIPMENT, courierCode: code, trackingNumber: n });
+    assert.equal(r.s, 400, `${code} ${n}`); assert.match(r.j.error || '', /not a valid/);
+  }
+  const ok = await admin('POST', url, { ...SHIPMENT, courierCode: 'indiapost', trackingNumber: ' ee 123 456 789 in ' });
+  assert.equal(ok.s, 201, JSON.stringify(ok.j)); assert.equal(ok.j.shipment.trackingNumber, 'EE123456789IN', 'spaces removed, capitalised');
+  assert.equal((await admin('PUT', url, { ...SHIPMENT, courierCode: 'bluedart', trackingNumber: '79034111122' })).s, 200);
+  assert.equal((await admin('PUT', url, { ...SHIPMENT, courierCode: 'delhivery', trackingNumber: 'any-Format-123' })).j.shipment.trackingNumber, 'any-Format-123', 'other couriers stay flexible and exact');
+  const list = (await admin('GET', '/api/admin/couriers')).j.couriers;
+  assert.equal(list.find(c => c.code === 'indiapost').format.example, 'EE123456789IN'); assert.equal(list.find(c => c.code === 'delhivery').format, null);
+});

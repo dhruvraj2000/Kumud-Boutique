@@ -93,6 +93,14 @@ function notifyShipment(o, s, headline) {
 
 /* ---------- validation ---------- */
 const TRACKING_NO_RE = /^[A-Za-z0-9][A-Za-z0-9\-/ ]{3,149}$/;
+// Tracking-number formats we are sure of, keyed by courier code. Only these are enforced; other couriers accept any sensible number.
+//   India Post: 13 characters, 2 letters + 9 digits + 2 letters (e.g. EE123456789IN) — the site only enables "Track" for this shape.
+//   Blue Dart: 8–11 digit waybill (Blue Dart's own tracking page).
+const FORMATS = {
+  indiapost: { re: /^[A-Z]{2}\d{9}[A-Z]{2}$/, example: 'EE123456789IN', hint: 'India Post numbers have 13 characters: 2 letters, 9 digits, 2 letters — e.g. EE123456789IN.' },
+  bluedart: { re: /^\d{8,11}$/, example: '79034111122', hint: 'Blue Dart waybill numbers are 8 to 11 digits — e.g. 79034111122.' }
+};
+const formatOf = code => (FORMATS[code] ? { example: FORMATS[code].example, hint: FORMATS[code].hint, pattern: FORMATS[code].re.source } : null);
 const isoDay = d => d.toISOString().slice(0, 10);
 function readShipment(b, o) {
   const code = str(b.courierCode, 30).toLowerCase(), list = couriers();
@@ -110,8 +118,11 @@ function readShipment(b, o) {
     trackingUrl = str(b.trackingUrl, 1000) ? safeUrl(b.trackingUrl, c.domains) : c.url;
     if (!trackingUrl) throw bad(`The tracking page must be an https:// page on ${c.name}’s own website (${c.domains.join(', ')}).`, 'trackingUrl');
   }
-  const trackingNumber = str(b.trackingNumber, 150).replace(/\s+/g, ' ');   // letters, digits and hyphens are kept exactly as entered
+  const fmt = FORMATS[code];
+  // Couriers with a known format: drop spaces and capitalise (how their own sites expect it). Others: kept exactly as entered.
+  const trackingNumber = fmt ? str(b.trackingNumber, 150).replace(/\s+/g, '').toUpperCase() : str(b.trackingNumber, 150).replace(/\s+/g, ' ');
   if (!trackingNumber) throw bad('Enter the tracking / consignment number.', 'trackingNumber');
+  if (fmt && !fmt.re.test(trackingNumber)) throw bad(`That is not a valid ${courierName} number. ${fmt.hint}`, 'trackingNumber');
   if (!TRACKING_NO_RE.test(trackingNumber)) throw bad('The tracking number can only contain letters, digits, hyphens, slashes and spaces (4–150 characters).', 'trackingNumber');
   const dispatchDate = str(b.dispatchDate, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dispatchDate) || isoDay(new Date(dispatchDate + 'T00:00:00Z')) !== dispatchDate) throw bad('Enter the dispatch date.', 'dispatchDate');
@@ -132,7 +143,7 @@ function build() {
     req.order = o; next();
   };
 
-  router.get('/admin/couriers', O, (req, res) => res.json({ couriers: couriers(), approvedDomains: approvedDomains(), defaults: DEFAULT_COURIERS }));
+  router.get('/admin/couriers', O, (req, res) => res.json({ couriers: couriers().map(c => ({ ...c, format: formatOf(c.code) })), approvedDomains: approvedDomains(), defaults: DEFAULT_COURIERS }));
   router.put('/admin/couriers', ADMIN, (req, res, next) => {
     try {
       const list = readCourierList(req.body.couriers), before = couriers().map(c => c.name).join(', ');
@@ -201,4 +212,4 @@ function build() {
   return router;
 }
 
-module.exports = { build, couriers, readCourierList, approvedDomains, safeUrl, cleanDomains, forCustomer, forAdmin, DEFAULT_COURIERS };
+module.exports = { build, FORMATS, couriers, readCourierList, approvedDomains, safeUrl, cleanDomains, forCustomer, forAdmin, DEFAULT_COURIERS };

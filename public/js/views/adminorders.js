@@ -65,7 +65,7 @@ export default async function ordersTab(el, shell, onLeave) {
     return html`<form id="shipForm" class="card-form ship-form" novalidate>
       <div class="two"><div class="field"><label for="sh-c">Courier</label><select id="sh-c" name="courierCode">${couriers.map(c => html`<option value="${c.code}" ${c.code === cur ? 'selected' : ''}>${c.name}</option>`)}<option value="other" ${other ? 'selected' : ''}>Other courier</option></select></div>
         <div class="field" id="sh-name-f" ${other ? '' : 'hidden'}><label for="sh-n">Courier name</label><input id="sh-n" name="courierName" maxlength="100" value="${other && s ? s.courierName : ''}" placeholder="e.g. Ecom Express"></div></div>
-      <div class="two"><div class="field"><label for="sh-t">Tracking / consignment no.</label><input id="sh-t" name="trackingNumber" maxlength="150" autocomplete="off" spellcheck="false" value="${s ? s.trackingNumber : ''}"></div>
+      <div class="two"><div class="field"><label for="sh-t">Tracking / consignment no.</label><input id="sh-t" name="trackingNumber" maxlength="150" autocomplete="off" spellcheck="false" value="${s ? s.trackingNumber : ''}" placeholder="${def && def.format ? 'e.g. ' + def.format.example : ''}" aria-describedby="sh-t-hint"><small class="hint" id="sh-t-hint">${def && def.format ? def.format.hint : ''}</small></div>
         <div class="field"><label for="sh-d">Dispatch date</label><input id="sh-d" name="dispatchDate" type="date" max="${todayIso()}" min="${String(o.createdAt).slice(0, 10)}" value="${s ? s.dispatchDate : todayIso()}"></div></div>
       <div class="field"><label for="sh-u">Courier tracking page <small id="sh-u-hint">${other ? '(required, https:// on an approved courier website)' : '(optional — leave empty to use the courier’s official page)'}</small></label><input id="sh-u" name="trackingUrl" type="url" inputmode="url" maxlength="1000" value="${customUrl}" placeholder="${def ? def.url : 'https://'}"></div>
       ${s ? html`<label class="opt chk"><input type="checkbox" name="notify" checked> Send the customer the new details</label>` : html`<p class="muted sm">Saving marks the order <b>Shipped</b>${AFTER_DISPATCH.includes(o.status) ? ' (it already is)' : ''}.</p><label class="opt chk"><input type="checkbox" name="notify" checked> Notify the customer (with the courier link)</label>`}
@@ -77,9 +77,12 @@ export default async function ordersTab(el, shell, onLeave) {
     sel.addEventListener('change', () => {
       const other = sel.value === 'other', c = couriers.find(x => x.code === sel.value);
       $('#sh-name-f', f).hidden = !other; $('#sh-u', f).placeholder = c ? c.url : 'https://';
+      $('#sh-t', f).placeholder = c && c.format ? 'e.g. ' + c.format.example : ''; $('#sh-t-hint', f).textContent = c && c.format ? c.format.hint : '';
       $('#sh-u-hint', f).textContent = other ? '(required, https:// on an approved courier website)' : '(optional — leave empty to use the courier’s official page)';
     });
     f.addEventListener('input', () => { $('#ordDetail', el).dataset.editing = '1'; });
+    // couriers with a fixed format (India Post, Blue Dart): no spaces, capital letters — the same tidy-up the server does
+    $('#sh-t', f).addEventListener('input', e => { const c = couriers.find(x => x.code === sel.value); if (c && c.format) { const v = e.target.value.replace(/\s+/g, '').toUpperCase(); if (v !== e.target.value) e.target.value = v; } });
     onSubmit(f, async d => {
       const body = { courierCode: d.courierCode, courierName: d.courierName || '', trackingNumber: d.trackingNumber, dispatchDate: d.dispatchDate, trackingUrl: d.trackingUrl || '', notify: d.notify === 'on' };
       if (o.shipment) await put(`/admin/orders/${o.number}/shipment`, body); else await post(`/admin/orders/${o.number}/shipment`, body);

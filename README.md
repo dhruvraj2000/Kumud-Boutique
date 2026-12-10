@@ -33,6 +33,7 @@ In **Admin → Orders → Manage → Shipment**, an admin chooses the courier, e
 - **Who can change it:** admins only. Managers can see shipment details but not add or edit them (the old courier fields on the status form are admin-only too).
 - **Couriers:** edit the list in **Admin → Settings → Couriers** (name, website domain, tracking page). Each tracking page must be an `https://` page on that courier's own domain. Extra sites for "Other" go in **Approved courier websites** (or the `COURIER_DOMAINS` env var).
 - **Default tracking pages** (checked 10 Dec 2026): India Post `indiapost.gov.in` (form on the home page), DTDC `dtdc.com/track`, Blue Dart `bluedart.com/tracking`, Delhivery `delhivery.com/tracking` (page loads; its form needs JavaScript, so it could not be seen by the checker).
+- **Number formats:** India Post numbers must be 13 characters (2 letters, 9 digits, 2 letters, e.g. `EE123456789IN`) and Blue Dart waybills 8–11 digits; spaces are removed and letters capitalised for these. Other couriers accept any number as entered.
 - **History:** every save is in the audit log, the order history, and the "Change history" list on the admin shipment card. Editing details can optionally notify the customer.
 - **Android app:** shows the website, so it gets this feature on the next website deploy. External links open in the phone's browser.
 - **API:** `POST`/`PUT /api/admin/orders/:number/shipment` (admin), `GET`/`PUT /api/admin/couriers`, `GET /api/account/orders/:number/shipment` (signed-in owner only).

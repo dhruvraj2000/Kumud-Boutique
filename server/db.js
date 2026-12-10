@@ -107,6 +107,17 @@ CREATE TABLE IF NOT EXISTS error_log(
   id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, kind TEXT NOT NULL, route TEXT DEFAULT '', status INTEGER DEFAULT 0, ms INTEGER DEFAULT 0, message TEXT DEFAULT '');
 CREATE TABLE IF NOT EXISTS backups(
   id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, file TEXT NOT NULL, bytes INTEGER DEFAULT 0, ok INTEGER DEFAULT 1, note TEXT DEFAULT '');
+-- v4: courier shipments (tracking number + link to the courier's own tracking page). One-to-many so an order can later be split
+-- into several parcels; in this release each order has at most one ACTIVE shipment (enforced by idx_ship_active).
+CREATE TABLE IF NOT EXISTS order_shipments(
+  id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  courier_code TEXT NOT NULL DEFAULT 'other', courier_name TEXT NOT NULL, tracking_number TEXT NOT NULL, tracking_url TEXT NOT NULL,
+  dispatch_date TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL, updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL);
+CREATE INDEX IF NOT EXISTS idx_ship_order ON order_shipments(order_id);
+CREATE INDEX IF NOT EXISTS idx_ship_tracking ON order_shipments(tracking_number);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ship_active ON order_shipments(order_id) WHERE active=1;
 `);
 
 function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {

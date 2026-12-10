@@ -44,10 +44,36 @@ export default async function admin({ el, params, onLeave }) {
       <form id="setForm" novalidate>
         <div class="field"><label for="wa">WhatsApp number</label><input id="wa" name="whatsapp" inputmode="tel" placeholder="10-digit mobile, e.g. 98765 43210" value="${st.whatsapp ? st.whatsapp.replace(/^91/, '') : ''}"><small class="hint">Shows the chat button and “Ask on WhatsApp” across the store. Leave empty to hide them.</small></div>
         <div class="field"><label for="tp">Twinning pair discount (%)</label><input id="tp" name="twinningPercent" type="number" min="0" max="50" value="${st.twinningPercent}"><small class="hint">Applied when a set and its matching kids’ set are bought together. 0 turns it off.</small></div>
+        <div class="field"><label for="cd">Approved courier websites</label><input id="cd" name="courierDomains" placeholder="e.g. ecomexpress.in, xpressbees.com" value="${st.courierDomains || ''}"><small class="hint">Extra courier sites you may link to when you choose “Other” courier on an order. Every courier in the list below is already allowed. Only https:// pages on these sites are accepted.</small></div>
         <button class="btn btn-primary" type="submit">Save settings</button>
-      </form></div>`));
+      </form></div><div class="panel settings" id="courierPanel"></div>`));
+    // Couriers offered on the order Shipment form. Each tracking page must be an https:// page on that courier's own website.
+    let cl = (await get('/admin/couriers')), rows = cl.couriers.map(c => ({ ...c, domains: c.domains.join(', ') }));
+    const cRow = (c, i) => html`<div class="cour-row" data-i="${i}">
+      <div class="field"><label for="cn-${i}">Courier</label><input id="cn-${i}" data-k="name" maxlength="100" value="${c.name}" placeholder="e.g. XpressBees"></div>
+      <div class="field"><label for="cw-${i}">Website</label><input id="cw-${i}" data-k="domains" value="${c.domains}" placeholder="xpressbees.com"></div>
+      <div class="field grow"><label for="cu-${i}">Tracking page</label><input id="cu-${i}" data-k="url" type="url" inputmode="url" maxlength="1000" value="${c.url}" placeholder="https://www.xpressbees.com/track"></div>
+      <button type="button" class="link-btn" data-cour="del" data-i="${i}" aria-label="Remove ${c.name || 'courier'}">Remove</button></div>`;
+    const drawCouriers = () => {
+      render($('#courierPanel', el), html`<h2>Couriers</h2><p class="muted">Shown when you add shipment details to an order. Customers open the tracking page in a new tab and paste the tracking number there. Check each page on the courier’s own website before saving.</p>
+        <form id="courForm" novalidate>${rows.map(cRow)}
+          <div class="row-btns"><button type="button" class="btn btn-ghost sm" data-cour="add">+ Add courier</button><button type="button" class="btn btn-ghost sm" data-cour="reset">Reset to defaults</button><button class="btn btn-primary" type="submit">Save couriers</button></div></form>`);
+      onSubmit($('#courForm', el), async () => {
+        const r = await put('/admin/couriers', { couriers: rows.map(r => ({ code: r.code, name: r.name, url: r.url, domains: r.domains.split(/[\s,]+/).filter(Boolean) })) });
+        rows = r.couriers.map(c => ({ ...c, domains: c.domains.join(', ') })); drawCouriers(); toast('Couriers saved');
+      }, 'Saving…');
+    };
+    $('#courierPanel', el).addEventListener('input', e => { const row = e.target.closest('.cour-row'); if (row && e.target.dataset.k) rows[+row.dataset.i][e.target.dataset.k] = e.target.value; });
+    $('#courierPanel', el).addEventListener('click', e => {
+      const b = e.target.closest('[data-cour]'); if (!b) return;
+      if (b.dataset.cour === 'add') rows.push({ code: '', name: '', domains: '', url: '' });
+      if (b.dataset.cour === 'del') { if (rows.length === 1) return toast('Keep at least one courier.', 'warn'); rows.splice(+b.dataset.i, 1); }
+      if (b.dataset.cour === 'reset') { if (!confirm('Replace the list with the four default couriers? (Saved only when you press Save couriers.)')) return; rows = cl.defaults.map(c => ({ ...c, domains: c.domains.join(', ') })); }
+      drawCouriers();
+    });
+    drawCouriers();
     onSubmit($('#setForm', el), async d => {
-      const r = await put('/admin/settings', { whatsapp: d.whatsapp, twinningPercent: Number(d.twinningPercent) });
+      const r = await put('/admin/settings', { whatsapp: d.whatsapp, twinningPercent: Number(d.twinningPercent), courierDomains: d.courierDomains });
       if (state.meta) { state.meta.whatsapp = r.whatsapp; state.meta.twinningPercent = r.twinningPercent; }
       window.dispatchEvent(new Event('kb:meta')); toast('Settings saved');
     }, 'Saving…');

@@ -59,7 +59,7 @@ function adminView(o) {
     ...publicView(o), email: o.email, phone: o.phone, address: JSON.parse(o.address), notes: o.notes, measurements: o.measurements ? JSON.parse(o.measurements) : null,
     paymentMethod: o.payment_method, userId: o.user_id, coupon: o.coupon, createdAt: o.created_at, deliveredAt: o.delivered_at, returnReason: o.return_reason, cancelReason: o.cancel_reason,
     deliveryUserId: o.delivery_user_id, courierName: o.courier_name || '', courierPhone: o.courier_phone || '', sharing: !!o.sharing, nextStatuses: L.nextOptions(o).map(k => ({ key: k, label: LABEL[k] })),
-    payments: payments(o.id), refundedAt: o.refunded_at, closedAs: o.closed_as,
+    payments: payments(o.id), refundedAt: o.refunded_at, closedAs: o.closed_as, shipment: require('./shipments').forAdmin(o.id),   // lazy: shipments.js requires this file
     location: o.dest_lat == null ? null : { lat: o.dest_lat, lng: o.dest_lng, placeId: o.place_id, distanceKm: o.distance_km }
   };
 }
@@ -220,6 +220,7 @@ function build({ canView }) {
       if (eta && !/^\d{4}-\d{2}-\d{2}$/.test(eta)) throw bad('Enter the delivery date as YYYY-MM-DD.', 'eta');
       const carrier = b.carrier === undefined ? o.carrier : str(b.carrier, 40), trackingNo = b.trackingNo === undefined ? o.tracking_no : str(b.trackingNo, 40);
       const shipChanged = carrier !== o.carrier || trackingNo !== o.tracking_no;
+      if (shipChanged && req.user.role !== 'admin') throw new Denied(403, 'Only an admin can change courier details.');   // same rule as /shipment
       db.prepare('UPDATE orders SET eta=?, carrier=?, tracking_no=? WHERE id=?').run(eta, carrier, trackingNo, o.id);
       if (shipChanged && (carrier || trackingNo)) db.prepare('INSERT INTO order_events(order_id,status,note) VALUES(?,?,?)').run(o.id, o.status, `Shipping details: ${carrier || 'courier'}${trackingNo ? ' · ' + trackingNo : ''}`);
       let fresh = row(o.number);

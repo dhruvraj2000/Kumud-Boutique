@@ -28,6 +28,15 @@ Originals are in `raw/`. From the project root, `python tools/cutout.py` (rembg)
 - `legacy/` holds the previous one-page site.
 - Contact details (shown on the contact page, footer and mobile menu): kumudgunjankumawat@gmail.com · +91 77425 84375 · Dewali, Udaipur. WhatsApp uses the same number (Admin → Settings).
 
+## Courier shipment tracking
+In **Admin → Orders → Manage → Shipment**, an admin chooses the courier, enters the tracking/consignment number and dispatch date, and saves. The order moves to **Shipped** when the lifecycle allows it, and the customer is told (in-app, plus email/SMS/WhatsApp where configured) with the courier's tracking link. Customers see the courier, number and dispatch date under **Account → Orders** and on the order page, with **Copy tracking ID** and **Track package** (opens the courier's own website in a new tab). There is no courier API or live tracking: the courier's site shows the scans.
+- **Who can change it:** admins only. Managers can see shipment details but not add or edit them (the old courier fields on the status form are admin-only too).
+- **Couriers:** edit the list in **Admin → Settings → Couriers** (name, website domain, tracking page). Each tracking page must be an `https://` page on that courier's own domain. Extra sites for "Other" go in **Approved courier websites** (or the `COURIER_DOMAINS` env var).
+- **Default tracking pages** (checked 10 Dec 2026): India Post `indiapost.gov.in` (form on the home page), DTDC `dtdc.com/track`, Blue Dart `bluedart.com/tracking`, Delhivery `delhivery.com/tracking` (page loads; its form needs JavaScript, so it could not be seen by the checker).
+- **History:** every save is in the audit log, the order history, and the "Change history" list on the admin shipment card. Editing details can optionally notify the customer.
+- **Android app:** shows the website, so it gets this feature on the next website deploy. External links open in the phone's browser.
+- **API:** `POST`/`PUT /api/admin/orders/:number/shipment` (admin), `GET`/`PUT /api/admin/couriers`, `GET /api/account/orders/:number/shipment` (signed-in owner only).
+
 ## Features added in v2
 - **Lookbook** (`#/lookbook`): editorial model shots with tappable hotspots that open a mini product card (bottom sheet on phones). Stories and hotspot positions live in `LOOKS` in `server/db.js`.
 - **Mother & daughter twinning** (`#/twinning`): kids sizes 2Y–12Y, pair builder, and an automatic pair discount (default 10%) when a set and its linked twin (`twin` in the seed data) are in the bag.

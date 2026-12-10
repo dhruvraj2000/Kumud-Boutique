@@ -1,6 +1,6 @@
 import { payOnline, html, render, get, post, money, fmtDate, toast, state, $ } from '../core.js';
 import { actions } from '../components.js';
-import { timeline, orderItems, liveTracker } from './track.js';
+import { timeline, orderItems, liveTracker, shipmentPanel } from './track.js';
 
 const M_LABELS = { forWhom: 'For', bust: 'Bust', waist: 'Waist', hip: 'Hip', shoulder: 'Shoulder', blouseLength: 'Blouse length', skirtLength: 'Skirt length', height: 'Height', notes: 'Notes' };
 export const measureList = m => html`<dl class="mlist">${Object.entries(M_LABELS).filter(([k]) => m[k] !== undefined).map(([k, l]) => html`<div><dt>${l}</dt><dd>${typeof m[k] === 'number' ? m[k] + '″' : m[k]}</dd></div>`)}</dl>`;
@@ -19,7 +19,7 @@ export default async function order({ el, params, query, onLeave }) {
   const draw = () => render(el, html`<section class="wrap order">
     ${isNew ? html`<div class="success"><svg viewBox="0 0 52 52" class="tick"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 14-16"/></svg><h1>Thank you, ${o.address.name.split(' ')[0]}!</h1><p>Your order <b>${o.number}</b> is confirmed. Keep this number to track it — we've noted <b>${o.email}</b> for updates.</p></div>` : html`<nav class="crumbs"><a href="#/account/orders">Orders</a><span>/</span><span>${o.number}</span></nav><h1>Order ${o.number}</h1>`}
     <div class="order-grid">
-      <div class="panel"><header class="p-head"><h2>Status</h2><span class="pill st-${o.status}">${o.status.replace(/_/g, ' ')}</span></header>${o.trackingId ? html`<p class="tid">Tracking ID <b>${o.trackingId}</b> · <a href="#/track?t=${o.trackingId}">Open tracking page</a></p>` : ''}${timeline(o)}${o.status === 'out_for_delivery' ? html`<h3>Live location</h3><div id="liveHost"></div>` : ''}
+      <div class="panel"><header class="p-head"><h2>Status</h2><span class="pill st-${o.status}">${o.status.replace(/_/g, ' ')}</span></header>${o.trackingId ? html`<p class="tid">Tracking ID <b>${o.trackingId}</b> · <a href="#/track?t=${o.trackingId}">Open tracking page</a></p>` : ''}${shipmentPanel(o)}${timeline(o)}${o.status === 'out_for_delivery' ? html`<h3>Live location</h3><div id="liveHost"></div>` : ''}
         ${o.onlinePending ? html`<button class="btn btn-primary" data-action="pay-order">${o.status === 'payment_failed' ? 'Try payment again · ' : 'Pay '}${money(o.total)}${o.status === 'payment_failed' ? '' : ' now'}</button> ` : ''}${o.canCancel ? html`<button class="btn btn-ghost" data-action="cancel-order">Cancel order</button>` : ''}${o.canReturn ? html`<button class="btn btn-ghost" data-action="return-order">Request a return</button>` : ''} <a class="btn btn-ghost" href="/api/orders/${o.number}/invoice${em}" target="_blank" rel="noopener">Invoice</a></div>
       <div class="panel"><h2>Items</h2>${orderItems(o)}
         <div class="sum-rows"><p><span>Subtotal</span><b>${money(o.subtotal)}</b></p>${o.discount ? html`<p class="disc"><span>Discount ${o.coupon || ''}</span><b>− ${money(o.discount)}</b></p>` : ''}<p><span>Shipping</span><b>${o.shipping ? money(o.shipping) : 'Free'}</b></p><p class="total"><span>Total</span><b>${money(o.total)}</b></p>${o.taxIncluded ? html`<p class="muted"><span>Includes GST</span><b>${money(o.taxIncluded)}</b></p>` : ''}</div>
@@ -33,7 +33,7 @@ export default async function order({ el, params, query, onLeave }) {
   // near real-time: re-check every 20s while the page is open and redraw only when something changed
   const poll = setInterval(async () => {
     if (document.hidden) return;
-    try { const n = (await get('/orders/' + num + em)).order; if (n.status !== o.status || n.events.length !== o.events.length || n.paymentStatus !== o.paymentStatus || n.eta !== o.eta) { o = n; draw(); start(); } } catch { /* offline: keep the last view */ }
+    try { const n = (await get('/orders/' + num + em)).order; if (n.status !== o.status || n.events.length !== o.events.length || n.paymentStatus !== o.paymentStatus || n.eta !== o.eta || JSON.stringify(n.shipment) !== JSON.stringify(o.shipment)) { o = n; draw(); start(); } } catch { /* offline: keep the last view */ }
   }, 20000);
   actions['return-order'] = async () => {
     const reason = (prompt('Why would you like to return this order? (a few words is fine)') || '').trim(); if (!reason) return;

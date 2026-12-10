@@ -10,6 +10,7 @@ const SEC = require('./security');
 const secRoutes = require('./security-routes');
 const backup = require('./backup');
 const T = require('./tracking');
+const SHIP = require('./shipments');
 const L = require('./lifecycle');
 const geo = require('./geo');
 const V = require('./visitors');
@@ -398,7 +399,7 @@ function loadOrder(number) {
     discount: o.discount, total: o.total, coupon: o.coupon, address: JSON.parse(o.address), email: o.email, phone: o.phone, notes: o.notes,
     carrier: o.carrier, trackingNo: o.tracking_no, createdAt: o.created_at, userId: o.user_id, trackingId: o.tracking_id, eta: o.eta, deliveredAt: o.delivered_at, statusLabel: T.LABEL[o.status],
     canReturn: o.status === 'delivered' && !!o.delivered_at && (Date.now() - Date.parse(o.delivered_at.replace(' ', 'T') + 'Z')) < 7 * 86400000, distanceKm: o.distance_km,
-    measurements: o.measurements ? JSON.parse(o.measurements) : null,
+    measurements: o.measurements ? JSON.parse(o.measurements) : null, shipment: SHIP.forCustomer(o.id),
     items: db.prepare('SELECT product_id productId,name,image,size,qty,price FROM order_items WHERE order_id=?').all(o.id),
     events: db.prepare('SELECT status,note,created_at createdAt FROM order_events WHERE order_id=? ORDER BY id').all(o.id)
   };
@@ -577,6 +578,8 @@ app.get('/api/admin/stats', needPerm('analytics'), (req, res) => {
 });
 // order management, tracking, courier GPS, returns, invoices, analytics: see tracking.js
 app.use('/api', T.build({ canView }));
+// courier shipment details (tracking number + link to the courier's own tracking page): see shipments.js
+app.use('/api', SHIP.build());
 app.get('/api/admin/products', needPerm('products'), (req, res) => res.json({ products: db.prepare('SELECT * FROM products ORDER BY sort,id').all().map(shapeProduct) }));
 app.patch('/api/admin/products/:id', needPerm('products'), (req, res, next) => {
   const row = db.prepare('SELECT * FROM products WHERE id=?').get(req.params.id);
@@ -588,13 +591,18 @@ app.patch('/api/admin/products/:id', needPerm('products'), (req, res, next) => {
   db.prepare('UPDATE products SET price=?, stock=?, active=? WHERE id=?').run(price, JSON.stringify(stock), req.body.active === undefined ? row.active : (req.body.active ? 1 : 0), row.id);
   res.json({ product: shapeProduct(db.prepare('SELECT * FROM products WHERE id=?').get(row.id)) });
 });
-app.get('/api/admin/settings', needAdmin, (req, res) => res.json({ whatsapp: getSetting('whatsapp'), twinningPercent: twinPct() }));
+const settingsOut = () => ({ whatsapp: getSetting('whatsapp'), twinningPercent: twinPct(), courierDomains: SHIP.cleanDomains(getSetting('courierDomains')).join(', ') });
+app.get('/api/admin/settings', needAdmin, (req, res) => res.json(settingsOut()));
 app.put('/api/admin/settings', needAdmin, (req, res, next) => {
   const wa = String(req.body.whatsapp ?? '').replace(/\D/g, ''), pct = Number(req.body.twinningPercent);
   if (wa && !/^91[6-9]\d{9}$/.test(wa) && !/^[6-9]\d{9}$/.test(wa)) return next(bad('Enter a 10-digit Indian mobile number (with or without 91).', 'whatsapp'));
   if (!(pct >= 0 && pct <= 50)) return next(bad('Twinning discount must be between 0 and 50%.', 'twinningPercent'));
+  // extra courier websites an admin may link to under "Other" (each one must look like a real domain, or nothing is saved)
+  const domRaw = req.body.courierDomains === undefined ? null : String(req.body.courierDomains).split(/[\s,]+/).filter(Boolean);
+  if (domRaw && domRaw.some(d => !SHIP.cleanDomains([d]).length)) return next(bad('Enter courier websites as plain domains, e.g. ecomexpress.in, separated by commas.', 'courierDomains'));
   setSetting('whatsapp', wa.length === 10 ? '91' + wa : wa); setSetting('twinningPercent', Math.round(pct));
-  res.json({ whatsapp: getSetting('whatsapp'), twinningPercent: twinPct() });
+  if (domRaw) setSetting('courierDomains', SHIP.cleanDomains(domRaw).join(','));
+  res.json(settingsOut());
 });
 app.get('/api/admin/launch', needAdmin, (req, res) => {
   const onVercel = !!process.env.VERCEL && !process.env.KUMUD_DB;

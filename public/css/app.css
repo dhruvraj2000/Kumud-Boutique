@@ -1006,3 +1006,27 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tl.steps7 li.warn .dotm{border-color:#b4261a;background:#fde8e4}.tl-cancel.warn{background:#fde8e4;color:#8a1f1f}.tl-cancel.ok{background:#e8f4ec;color:#1d5a3a}.eta.ok{background:#e8f4ec;color:#1d5a3a}
 @media(max-width:900px){.tl.steps7{grid-template-columns:1fr}.tl.steps7 li{text-align:left;display:flex;gap:10px;align-items:baseline}.tl.steps7 li small{min-height:0}}
 .osm-frame{width:100%;height:280px;border:0;border-radius:10px;display:block}
+
+/* ---------- courier shipment: tracking number + link to the courier's site ---------- */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.02em;overflow-wrap:anywhere;word-break:break-all}
+.muted.sm,p.sm{font-size:.82rem}
+.ship-panel{background:var(--cream);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin:4px 0 18px;min-width:0}
+.ship-panel header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}.ship-panel h3{margin:0;display:flex;align-items:center;gap:8px;font:500 1.25rem var(--serif);color:var(--plum)}.ship-panel h3 .ico{width:20px}
+.ship-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 18px;margin:0 0 12px}.ship-dl div{min-width:0}.ship-dl dt{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.ship-dl dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.ship-panel .row-btns,.ship-strip .row-btns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.ship-panel .btn .ico,.ship-strip .btn .ico{width:15px;height:15px;vertical-align:-2px}
+.ship-wait{display:flex;gap:8px;align-items:center;background:var(--cream);padding:10px 14px;border-radius:10px;font-size:.9rem;color:var(--muted)}.ship-wait .ico{width:18px;flex:none}
+.o-item{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:.3s var(--ease);min-width:0}.o-item:hover{box-shadow:var(--shadow)}
+.o-item .o-card{border:0;border-radius:0;background:transparent}.o-item .o-card:hover{box-shadow:none;transform:none}
+.ship-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 18px 12px;border-top:1px dashed var(--line);font-size:.88rem}
+.ship-strip p{margin:0;min-width:0;overflow-wrap:anywhere}.ship-strip p .ico{width:16px;vertical-align:-3px}.ship-strip small{display:block;color:var(--muted)}.ship-strip .row-btns{margin:0}
+.ship-strip.wait{font-size:.82rem}
+.ship-card{background:var(--cream);border-radius:12px;padding:12px 14px}.ship-url{font-size:.82rem;overflow-wrap:anywhere;margin:0 0 6px}.ship-url a{text-decoration:underline}
+.ship-form [hidden]{display:none}
+@media (max-width:560px){.ship-panel .row-btns .btn,.ship-strip .row-btns .btn{flex:1 1 auto;justify-content:center}.ship-strip{padding:10px 14px 12px}}
+.cour-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(130px,1fr) minmax(200px,2fr) auto;gap:10px;align-items:end;padding:10px 0;border-bottom:1px dashed var(--line)}.cour-row .field{margin:0;min-width:0}.cour-row .link-btn{padding-bottom:12px}
+#courierPanel .row-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.ship-hist{margin:4px 0 10px;font-size:.85rem}.ship-hist summary{cursor:pointer;color:var(--rose-deep)}.ship-hist .tl-log li{flex-wrap:wrap}
+@media (max-width:720px){.cour-row{grid-template-columns:1fr 1fr}.cour-row .grow{grid-column:1/-1}}
+#courierPanel.settings{max-width:980px;margin-top:18px}

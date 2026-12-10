@@ -1,5 +1,5 @@
-import { html, render, get, $, onSubmit, state, money, fmtDate } from '../core.js';
-import { icon } from '../components.js';
+import { html, render, get, $, onSubmit, state, money, fmtDate, toast } from '../core.js';
+import { icon, actions } from '../components.js';
 import { mapsOn, routeMap, gmapsLink } from '../maps.js';
 
 export const STEPS = [['placed', 'Order placed'], ['payment_processing', 'Payment processing'], ['payment_confirmed', 'Payment confirmed'], ['confirmed', 'Order confirmed'], ['preparing', 'Processing'], ['packed', 'Packed'], ['shipped', 'Shipped'], ['in_transit', 'In transit'], ['out_for_delivery', 'Out for delivery'], ['delivered', 'Delivered']];
@@ -26,8 +26,37 @@ export const timeline = o => {
     <ol class="tl steps7" style="--n:${steps.length}">${steps.map(([k, l], i) => html`<li class="${i < idx ? 'done' : i === idx ? (banner && banner[0] === 'warn' ? 'warn' : 'now') : ''}"><span class="dotm">${i <= idx ? icon('check') : ''}</span><b>${l}</b><small>${i <= idx ? stamp(o, k) : ''}</small></li>`)}</ol>
     ${o.eta && ['placed', 'payment_processing', 'payment_confirmed', 'confirmed', 'preparing', 'packed', 'shipped', 'in_transit', 'out_for_delivery', 'delivery_failed'].includes(o.status) ? html`<p class="eta ${o.delayed ? 'late' : ''}">${icon('truck')} ${o.delayed ? 'Running late — new estimate pending. Originally due ' : 'Estimated delivery '}<b>${fmtDate(o.eta)}</b></p>` : ''}
     ${o.deliveredAt || o.status === 'delivered' ? html`<p class="eta ok">${icon('check')} Delivered${o.deliveredAt ? ' on ' + fmtDate(o.deliveredAt, true) : ''}</p>` : ''}
-    ${log}${o.carrier || o.trackingNo ? html`<p class="courier">${icon('truck')} ${o.carrier || 'Courier'} ${o.trackingNo || o.courierTracking ? html`· Courier tracking no. <b>${o.trackingNo || o.courierTracking}</b>` : ''}</p>` : ''}`;
+    ${log}${!o.shipment && (o.carrier || o.trackingNo) ? html`<p class="courier">${icon('truck')} ${o.carrier || 'Courier'} ${o.trackingNo || o.courierTracking ? html`· Courier tracking no. <b>${o.trackingNo || o.courierTracking}</b>` : ''}</p>` : ''}`;
 };
+/* --- courier shipment: tracking number + the courier's own tracking page (no live tracking on our side) --- */
+const PRE_DISPATCH = ['placed', 'payment_processing', 'payment_confirmed', 'confirmed', 'preparing', 'packed'];
+const trackLink = s => html`<a class="btn btn-primary sm" href="${s.trackingUrl}" target="_blank" rel="noopener noreferrer">Track package ${icon('external')}<span class="sr-only"> (opens ${s.courierName}’s website in a new tab)</span></a>`;
+const copyBtn = s => html`<button type="button" class="btn btn-ghost sm" data-action="copy-tracking" data-copy="${s.trackingNumber}">${icon('copy')} Copy tracking ID</button>`;
+// Full panel for the order details page.
+export const shipmentPanel = o => {
+  const s = o.shipment;
+  if (s) return html`<section class="ship-panel" aria-label="Shipment">
+    <header><span class="pill st-shipped">Shipped</span><h3>${icon('truck')} ${s.courierName}</h3></header>
+    <dl class="ship-dl"><div><dt>Tracking number</dt><dd class="mono">${s.trackingNumber}</dd></div><div><dt>Dispatched on</dt><dd>${fmtDate(s.dispatchDate)}</dd></div></dl>
+    <div class="row-btns">${copyBtn(s)}${trackLink(s)}</div>
+    <p class="muted sm">Delivery updates are shown on ${s.courierName}’s website. If it asks for a number, paste the tracking number above.</p></section>`;
+  if (PRE_DISPATCH.includes(o.status)) return html`<p class="ship-wait">${icon('box')} Tracking details will be available after your order is shipped.</p>`;
+  return '';
+};
+// Compact strip for the My Orders list.
+export const shipmentStrip = o => {
+  const s = o.shipment;
+  if (s) return html`<div class="ship-strip"><p>${icon('truck')} <b>${s.courierName}</b> · <span class="mono">${s.trackingNumber}</span> <small>Dispatched ${fmtDate(s.dispatchDate)}</small></p><div class="row-btns">${copyBtn(s)}${trackLink(s)}</div></div>`;
+  if (PRE_DISPATCH.includes(o.status)) return html`<div class="ship-strip wait"><p class="muted">Tracking details will be available after your order is shipped.</p></div>`;
+  return '';
+};
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch { /* older browsers / insecure context: fall back */ }
+  const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+  document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { /* ignore */ } ta.remove(); return ok;
+}
+actions['copy-tracking'] = async b => { const t = b.dataset.copy || ''; const ok = await copyText(t); toast(ok ? 'Tracking ID copied' : 'Could not copy — please select the number and copy it', ok ? 'ok' : 'warn'); };
+
 export const orderItems = o => html`<ul class="oitems">${o.items.map(i => html`<li><img src="${i.image.replace('.webp', '-sm.webp')}" alt="" width="64" height="80"><div><b>${i.name}</b><small>Size ${i.size} · Qty ${i.qty}</small></div><span>${money(i.price * i.qty)}</span></li>`)}</ul>`;
 
 // Live courier position. Polls only while the page is open; shows nothing unless the courier is sharing during an active delivery.

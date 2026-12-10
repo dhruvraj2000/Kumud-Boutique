@@ -1,5 +1,6 @@
 import { html, render, get, post, put, patch, del, $, $$, state, money, fmtDate, onSubmit, setUser, toast, formData } from '../core.js';
 import { icon, actions, emptyState } from '../components.js';
+import { shipmentStrip } from './track.js';
 import { go } from '../app.js';
 import { measureFields, readMeasureForm, bindFigure } from '../measure.js';
 
@@ -14,8 +15,8 @@ export default async function account({ el, params, onLeave }) {
 
   if (tab === 'orders') {
     const { orders } = await get('/orders');
-    render(el, shell(orders.length ? html`<div class="orders">${orders.map(o => html`<a class="o-card" href="#/orders/${o.number}"><div class="o-imgs">${o.items.slice(0, 3).map(i => html`<img src="${i.image.replace('.webp', '-sm.webp')}" alt="" width="56" height="70">`)}</div>
-      <div><b>${o.number}</b><small>${fmtDate(o.createdAt)} · ${o.items.reduce((a, i) => a + i.qty, 0)} item(s)</small></div><span class="pill st-${o.status}">${o.status.replace(/_/g, ' ')}</span><b>${money(o.total)}</b>${icon('arrow')}</a>`)}</div>` : emptyState('No orders yet', 'When you place an order it will appear here.', '#/shop', 'Start shopping')));
+    render(el, shell(orders.length ? html`<div class="orders">${orders.map(o => html`<div class="o-item"><a class="o-card" href="#/orders/${o.number}"><div class="o-imgs">${o.items.slice(0, 3).map(i => html`<img src="${i.image.replace('.webp', '-sm.webp')}" alt="" width="56" height="70">`)}</div>
+      <div><b>${o.number}</b><small>${fmtDate(o.createdAt)} · ${o.items.reduce((a, i) => a + i.qty, 0)} item(s)</small></div><span class="pill st-${o.status}">${o.statusLabel || o.status.replace(/_/g, ' ')}</span><b>${money(o.total)}</b>${icon('arrow')}</a>${shipmentStrip(o)}</div>`)}</div>` : emptyState('No orders yet', 'When you place an order it will appear here.', '#/shop', 'Start shopping')));
   } else if (tab === 'addresses') {
     let list = (await get('/addresses')).addresses, editing = null;
     const form = a => html`<form id="adForm" class="card-form" novalidate><h3>${a ? 'Edit address' : 'Add a new address'}</h3>

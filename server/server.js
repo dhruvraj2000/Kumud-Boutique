@@ -22,6 +22,8 @@ const STATUS_NOTE = T.NOTE;
 
 app.disable('x-powered-by');
 if (process.env.TRUST_PROXY || process.env.RENDER || process.env.VERCEL) app.set('trust proxy', process.env.TRUST_PROXY === undefined ? 1 : (/^\d+$/.test(process.env.TRUST_PROXY) ? Number(process.env.TRUST_PROXY) : process.env.TRUST_PROXY));
+// Turso: see writes made by other server copies (sign-ins, orders, shipments) before this request reads anything.
+if (db.refresh) app.use('/api', (req, res, next) => { try { db.refresh(); } catch (e) { console.error('[db] sync failed:', e.message); } next(); });
 app.use(SEC.headers());
 app.use(SEC.monitor);
 app.use('/api', SEC.guard);

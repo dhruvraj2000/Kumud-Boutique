@@ -6,11 +6,35 @@ const crypto = require('crypto');
 process.removeAllListeners('warning');
 const { DatabaseSync } = require('node:sqlite');
 
-// Vercel's filesystem is read-only except /tmp (ephemeral: data resets on cold start).
-const DB_FILE = process.env.KUMUD_DB || (process.env.VERCEL ? '/tmp/kumud.db' : path.join(__dirname, '..', 'data', 'kumud.db'));
+// Where the data lives:
+//  - TURSO_DATABASE_URL + TURSO_AUTH_TOKEN set (production on Vercel): a Turso database, so orders, accounts and sessions survive
+//    restarts and are shared by every server copy. A local replica file in /tmp serves reads; writes go to Turso.
+//  - otherwise: a local SQLite file (node:sqlite). Vercel's own disk is temporary, so without Turso data resets on cold start.
+const TURSO = !!process.env.TURSO_DATABASE_URL && process.env.KUMUD_DB !== ':memory:';
+const DB_FILE = TURSO ? (process.env.VERCEL ? '/tmp/kumud-replica.db' : path.join(__dirname, '..', 'data', 'turso-replica.db'))
+  : process.env.KUMUD_DB || (process.env.VERCEL ? '/tmp/kumud.db' : path.join(__dirname, '..', 'data', 'kumud.db'));
 if (DB_FILE !== ':memory:') fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
-const db = new DatabaseSync(DB_FILE);
-db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+const db = TURSO ? openTurso() : new DatabaseSync(DB_FILE);
+if (!TURSO) db.exec('PRAGMA journal_mode = WAL;');
+db.exec('PRAGMA foreign_keys = ON;');
+
+// libsql (Turso) speaks the same synchronous prepare/get/all/run/exec API as node:sqlite, with one difference this hides:
+// get() adds a `_metadata` field, which must never reach API responses.
+function openTurso() {
+  const Database = require('libsql');
+  const raw = new Database(DB_FILE, { syncUrl: process.env.TURSO_DATABASE_URL, authToken: process.env.TURSO_AUTH_TOKEN || '' });
+  raw.sync();   // pull the latest data before anything reads it
+  const clean = r => { if (r && typeof r === 'object' && '_metadata' in r) delete r._metadata; return r; };
+  const gap = Number(process.env.TURSO_SYNC_MS || 0);
+  let last = Date.now();
+  return {
+    turso: true,
+    prepare(sql) { const s = raw.prepare(sql); return { get: (...a) => clean(s.get(...a)), all: (...a) => s.all(...a), run: (...a) => s.run(...a) }; },
+    exec: sql => raw.exec(sql),
+    // Another server copy may have written since our last look: pull its changes (called at the start of each API request).
+    refresh() { if (Date.now() - last >= gap) { raw.sync(); last = Date.now(); } }
+  };
+}
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS users(

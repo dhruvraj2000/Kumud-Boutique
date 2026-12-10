@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "express": "^4.21.2",
+    "libsql": "^0.5.29",
     "mysql2": "^3.24.6",
     "qrcode": "^1.5.4"
   }

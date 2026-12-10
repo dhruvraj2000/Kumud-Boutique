@@ -348,7 +348,7 @@ function build({ canView }) {
   // Health check for uptime monitors: database round-trip + which integrations are configured (never the secrets themselves).
   router.get('/health', (req, res) => {
     let dbOk = false; try { dbOk = db.prepare('SELECT 1 v').get().v === 1; } catch { /* reported below */ }
-    res.status(dbOk ? 200 : 503).json({ ok: dbOk, db: dbOk, uptimeSec: Math.round(process.uptime()), integrations: { googleMapsBrowser: !!process.env.GOOGLE_MAPS_API_KEY, googleMapsServer: !!process.env.GOOGLE_MAPS_SERVER_KEY, razorpay: !!(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET), email: !!process.env.RESEND_API_KEY, sms: !!process.env.MSG91_AUTH_KEY, whatsapp: !!process.env.WHATSAPP_TOKEN } });
+    res.status(dbOk ? 200 : 503).json({ ok: dbOk, db: dbOk, storage: db.storage || 'local', uptimeSec: Math.round(process.uptime()), integrations: { googleMapsBrowser: !!process.env.GOOGLE_MAPS_API_KEY, googleMapsServer: !!process.env.GOOGLE_MAPS_SERVER_KEY, razorpay: !!(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET), email: !!process.env.RESEND_API_KEY, sms: !!process.env.MSG91_AUTH_KEY, whatsapp: !!process.env.WHATSAPP_TOKEN } });
   });
 
   return router;

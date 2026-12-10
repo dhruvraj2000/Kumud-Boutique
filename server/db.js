@@ -7,33 +7,39 @@ process.removeAllListeners('warning');
 const { DatabaseSync } = require('node:sqlite');
 
 // Where the data lives:
-//  - TURSO_DATABASE_URL + TURSO_AUTH_TOKEN set (production on Vercel): a Turso database, so orders, accounts and sessions survive
-//    restarts and are shared by every server copy. A local replica file in /tmp serves reads; writes go to Turso.
+//  - TURSO_DATABASE_URL + TURSO_AUTH_TOKEN set (production on Vercel): straight to the Turso database, so orders, accounts,
+//    sessions and 2FA survive restarts and every server copy sees the same data.
 //  - otherwise: a local SQLite file (node:sqlite). Vercel's own disk is temporary, so without Turso data resets on cold start.
-const TURSO = !!process.env.TURSO_DATABASE_URL && process.env.KUMUD_DB !== ':memory:';
-const DB_FILE = TURSO ? (process.env.VERCEL ? '/tmp/kumud-replica.db' : path.join(__dirname, '..', 'data', 'turso-replica.db'))
-  : process.env.KUMUD_DB || (process.env.VERCEL ? '/tmp/kumud.db' : path.join(__dirname, '..', 'data', 'kumud.db'));
-if (DB_FILE !== ':memory:') fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
-const db = TURSO ? openTurso() : new DatabaseSync(DB_FILE);
-if (!TURSO) db.exec('PRAGMA journal_mode = WAL;');
+// If Turso cannot be reached at start-up, the site still starts on the local file (and /api/health reports it) instead of crashing.
+const WANT_TURSO = !!process.env.TURSO_DATABASE_URL && process.env.KUMUD_DB !== ':memory:';
+const DB_FILE = process.env.KUMUD_DB || (process.env.VERCEL ? '/tmp/kumud.db' : path.join(__dirname, '..', 'data', 'kumud.db'));
+const db = (WANT_TURSO && openTurso()) || openLocal();
 db.exec('PRAGMA foreign_keys = ON;');
 
-// libsql (Turso) speaks the same synchronous prepare/get/all/run/exec API as node:sqlite, with one difference this hides:
+function openLocal() {
+  if (DB_FILE !== ':memory:') fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
+  const local = new DatabaseSync(DB_FILE);
+  local.exec('PRAGMA journal_mode = WAL;');
+  local.storage = WANT_TURSO ? 'local-fallback' : 'local';
+  return local;
+}
+// libsql speaks the same synchronous prepare/get/all/run/exec API as node:sqlite, with one difference this hides:
 // get() adds a `_metadata` field, which must never reach API responses.
 function openTurso() {
-  const Database = require('libsql');
-  const raw = new Database(DB_FILE, { syncUrl: process.env.TURSO_DATABASE_URL, authToken: process.env.TURSO_AUTH_TOKEN || '' });
-  raw.sync();   // pull the latest data before anything reads it
-  const clean = r => { if (r && typeof r === 'object' && '_metadata' in r) delete r._metadata; return r; };
-  const gap = Number(process.env.TURSO_SYNC_MS || 0);
-  let last = Date.now();
-  return {
-    turso: true,
-    prepare(sql) { const s = raw.prepare(sql); return { get: (...a) => clean(s.get(...a)), all: (...a) => s.all(...a), run: (...a) => s.run(...a) }; },
-    exec: sql => raw.exec(sql),
-    // Another server copy may have written since our last look: pull its changes (called at the start of each API request).
-    refresh() { if (Date.now() - last >= gap) { raw.sync(); last = Date.now(); } }
-  };
+  try {
+    const Database = require('libsql');
+    const raw = new Database(process.env.TURSO_DATABASE_URL, { authToken: process.env.TURSO_AUTH_TOKEN || '' });
+    raw.prepare('SELECT 1').get();   // fail now, not on the first customer's request
+    const clean = r => { if (r && typeof r === 'object' && '_metadata' in r) delete r._metadata; return r; };
+    return {
+      storage: 'turso',
+      prepare(sql) { const st = raw.prepare(sql); return { get: (...a) => clean(st.get(...a)), all: (...a) => st.all(...a), run: (...a) => st.run(...a) }; },
+      exec: sql => raw.exec(sql)
+    };
+  } catch (e) {
+    console.error('[db] Turso unavailable, using the temporary local database instead:', String(e.message).replace(/eyJ[\w.-]+/g, '[token]').slice(0, 300));
+    return null;
+  }
 }
 
 db.exec(`

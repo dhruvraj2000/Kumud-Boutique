@@ -11,7 +11,14 @@ const { DatabaseSync } = require('node:sqlite');
 //    sessions and 2FA survive restarts and every server copy sees the same data.
 //  - otherwise: a local SQLite file (node:sqlite). Vercel's own disk is temporary, so without Turso data resets on cold start.
 // If Turso cannot be reached at start-up, the site still starts on the local file (and /api/health reports it) instead of crashing.
-const WANT_TURSO = !!process.env.TURSO_DATABASE_URL && process.env.KUMUD_DB !== ':memory:';
+const SQL_KEYWORDS = new Set(('ABORT ACTION ADD AFTER ALL ALTER ALWAYS ANALYZE AND AS ASC ATTACH AUTOINCREMENT BEFORE BEGIN BETWEEN BY CASCADE CASE CAST CHECK ' +
+  'COLLATE COLUMN COMMIT CONFLICT CONSTRAINT CREATE CROSS CURRENT CURRENT_DATE CURRENT_TIME CURRENT_TIMESTAMP DATABASE DEFAULT DEFERRABLE DEFERRED ' +
+  'DELETE DESC DETACH DISTINCT DO DROP EACH ELSE END ESCAPE EXCEPT EXCLUDE EXCLUSIVE EXISTS EXPLAIN FAIL FILTER FIRST FOLLOWING FOR FOREIGN FROM FULL ' +
+  'GENERATED GLOB GROUP GROUPS HAVING IF IGNORE IMMEDIATE IN INDEX INDEXED INITIALLY INNER INSERT INSTEAD INTERSECT INTO IS ISNULL JOIN KEY LAST LEFT ' +
+  'LIKE LIMIT MATCH MATERIALIZED NATURAL NO NOT NOTHING NOTNULL NULL NULLS OF OFFSET ON OR ORDER OTHERS OUTER OVER PARTITION PLAN PRAGMA PRECEDING ' +
+  'PRIMARY QUERY RAISE RANGE RECURSIVE REFERENCES REGEXP REINDEX RELEASE RENAME REPLACE RESTRICT RETURNING RIGHT ROLLBACK ROW ROWS SAVEPOINT SELECT ' +
+  'SET TABLE TEMP TEMPORARY THEN TIES TO TRANSACTION TRIGGER UNBOUNDED UNION UNIQUE UPDATE USING VACUUM VALUES VIEW VIRTUAL WHEN WHERE WINDOW WITH WITHOUT').split(' '));
+const WANT_TURSO =!!process.env.TURSO_DATABASE_URL && process.env.KUMUD_DB !== ':memory:';
 const DB_FILE = process.env.KUMUD_DB || (process.env.VERCEL ? '/tmp/kumud.db' : path.join(__dirname, '..', 'data', 'kumud.db'));
 const db = (WANT_TURSO && openTurso()) || openLocal();
 db.exec('PRAGMA foreign_keys = ON;');
@@ -23,17 +30,23 @@ function openLocal() {
   local.storage = WANT_TURSO ? 'local-fallback' : 'local';
   return local;
 }
-// libsql speaks the same synchronous prepare/get/all/run/exec API as node:sqlite, with one difference this hides:
-// get() adds a `_metadata` field, which must never reach API responses.
+// libsql speaks the same synchronous prepare/get/all/run/exec API as node:sqlite, with two differences tidyRow hides:
+// get() adds a `_metadata` field, which must never reach API responses, and the Turso server returns columns named like an
+// SQL keyword in capitals (`action` arrives as `ACTION`), which the code would read as missing.
+function tidyRow(r) {
+  if (!r || typeof r !== 'object') return r;
+  delete r._metadata;
+  for (const k of Object.keys(r)) if (SQL_KEYWORDS.has(k)) { r[k.toLowerCase()] = r[k]; delete r[k]; }
+  return r;
+}
 function openTurso() {
   try {
     const Database = require('libsql');
     const raw = new Database(process.env.TURSO_DATABASE_URL, { authToken: process.env.TURSO_AUTH_TOKEN || '' });
     raw.prepare('SELECT 1').get();   // fail now, not on the first customer's request
-    const clean = r => { if (r && typeof r === 'object' && '_metadata' in r) delete r._metadata; return r; };
     return {
       storage: 'turso',
-      prepare(sql) { const st = raw.prepare(sql); return { get: (...a) => clean(st.get(...a)), all: (...a) => st.all(...a), run: (...a) => st.run(...a) }; },
+      prepare(sql) { const st = raw.prepare(sql); return { get: (...a) => tidyRow(st.get(...a)), all: (...a) => st.all(...a).map(tidyRow), run: (...a) => st.run(...a) }; },
       exec: sql => raw.exec(sql)
     };
   } catch (e) {
@@ -325,4 +338,4 @@ function tx(fn) {
   try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; }
 }
 
-module.exports = { db, DB_FILE, tx, hashPassword, COUPONS, LOOKS, getSetting, setSetting };
+module.exports = { db, DB_FILE, tidyRow, tx,hashPassword, COUPONS, LOOKS, getSetting, setSetting };

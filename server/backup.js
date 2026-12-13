@@ -7,7 +7,7 @@ const { alertAdmin } = require('./notify');
 
 const DIR = process.env.BACKUP_DIR || (DB_FILE === ':memory:' ? '' : path.join(path.dirname(DB_FILE), 'backups'));
 const KEEP = Number(process.env.BACKUP_KEEP || 14), EVERY = Number(process.env.BACKUP_EVERY_HOURS || 24) * 3600000;
-const enabled = () => !!DIR && !process.env.VERCEL;
+const enabled = () => !!DIR && !process.env.VERCEL && db.storage !== 'turso';   // VACUUM INTO cannot copy a remote database
 
 function run(reason = 'scheduled') {
   if (!enabled()) return { ok: false, note: 'Backups need a persistent disk (not available on this host).' };

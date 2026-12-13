@@ -213,3 +213,9 @@ test('India Post and Blue Dart numbers must match the courier format', async () 
   const list = (await admin('GET', '/api/admin/couriers')).j.couriers;
   assert.equal(list.find(c => c.code === 'indiapost').format.example, 'EE123456789IN'); assert.equal(list.find(c => c.code === 'delhivery').format, null);
 });
+
+test('Turso rows are tidied to look like local SQLite rows', () => {
+  const { tidyRow } = require('../server/db');
+  assert.deepEqual(tidyRow({ ACTION: 'shipment.create', KEY: 'k', courierName: 'DTDC', _metadata: {} }), { action: 'shipment.create', key: 'k', courierName: 'DTDC' });
+  assert.equal(tidyRow(undefined), undefined);
+});

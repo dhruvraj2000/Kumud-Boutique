@@ -84,19 +84,19 @@ export function liveTracker(host, trackingId, onLeave) {
 export default async function track({ el, query, onLeave }) {
   const tid = (query.get('t') || '').toUpperCase(), byOrder = !tid && query.has('n');
   render(el, html`<section class="wrap page-narrow"><nav class="crumbs"><a href="#/">Home</a><span>/</span><span>Track order</span></nav><h1>Track your order</h1>
-    <p class="sub">Enter the Tracking ID from your confirmation email, SMS or order page.</p>
-    <form id="trackForm" class="card-form" novalidate ${byOrder ? 'hidden' : ''}><div class="field"><label for="tt">Tracking ID</label><input id="tt" name="tid" placeholder="KT-AB12-CD34-EF56" value="${tid}" autocapitalize="characters" autocomplete="off" required></div><button class="btn btn-primary" type="submit">Track order</button>
+    <p class="sub">Enter the Website reference from your confirmation email, SMS or order page.</p>
+    <form id="trackForm" class="card-form" novalidate ${byOrder ? 'hidden' : ''}><div class="field"><label for="tt">Website reference</label><input id="tt" name="tid" placeholder="KT-AB12-CD34-EF56" value="${tid}" autocapitalize="characters" autocomplete="off" required></div><button class="btn btn-primary" type="submit">Track order</button>
       <p class="switch"><a href="#/track?n=">Use order number and email instead</a></p></form>
     <form id="orderForm" class="card-form" novalidate ${byOrder ? '' : 'hidden'}><div class="field"><label for="tn">Order number</label><input id="tn" name="number" placeholder="KB-261013-1234" value="${query.get('n') || ''}" autocapitalize="characters" required></div>
       <div class="field"><label for="te">Email</label><input id="te" name="email" type="email" value="${state.user ? state.user.email : ''}" required></div><button class="btn btn-primary" type="submit">Track order</button>
-      <p class="switch"><a href="#/track">Use Tracking ID instead</a></p></form>
+      <p class="switch"><a href="#/track">Use Website reference instead</a></p></form>
     <div id="trackOut" aria-live="polite"></div></section>`);
   let stopLive = null;
   onLeave(() => stopLive && stopLive());
   const show = async o => {
     if (stopLive) stopLive();
     const qr = o.trackingId ? html`<figure class="qr-card"><img src="/api/track/${o.trackingId}/qr.svg" alt="QR code for tracking ${o.trackingId}" width="140" height="140"><figcaption>Scan to open this page on your phone</figcaption></figure>` : '';
-    render($('#trackOut', el), html`<div class="track-card"><header><div><p class="eyebrow">Tracking ID</p><h2>${o.trackingId || o.number}</h2><small>Order ${o.number}</small></div><span class="pill st-${o.status}">${o.statusLabel || o.status.replace(/_/g, ' ')}</span></header>
+    render($('#trackOut', el), html`<div class="track-card"><header><div><p class="eyebrow">Website reference</p><h2>${o.trackingId || o.number}</h2><small>Order ${o.number}</small></div><span class="pill st-${o.status}">${o.statusLabel || o.status.replace(/_/g, ' ')}</span></header>
       ${timeline(o)}
       ${o.status === 'out_for_delivery' || o.liveAvailable ? html`<h3>Live location</h3><div id="liveHost"></div>` : ''}
       <div class="track-cols"><div><h3>Delivering to</h3><p>${o.address ? html`${o.address.name}<br>${o.address.line1}${o.address.line2 ? ', ' + o.address.line2 : ''}<br>${o.address.city}, ${o.address.state} ${o.address.pincode}` : 'Address on file'}</p></div>${qr}</div>

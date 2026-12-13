@@ -5,6 +5,10 @@
   ],
   "rewrites": [
     {
+      "source": "/media/:key",
+      "destination": "/api"
+    },
+    {
       "source": "/api/:path*",
       "destination": "/api"
     }

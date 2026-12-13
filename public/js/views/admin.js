@@ -4,6 +4,7 @@ import ordersTab from './adminorders.js';
 import analyticsTab from './analytics.js';
 import trafficTab from './traffic.js';
 import enquiriesTab from './enquiries.js';
+import addProduct from './addproduct.js';
 import { measureList } from './order.js';
 import { actions } from '../components.js';
 import { go } from '../app.js';
@@ -26,7 +27,8 @@ export default async function admin({ el, params, onLeave }) {
     await trafficTab(el, shell, onLeave);
   } else if (tab === 'products') {
     const { products } = await get('/admin/products');
-    render(el, shell(html`<div class="table-wrap"><table class="tbl wide"><thead><tr><th>Product</th><th>Price (₹)</th><th>Stock by size</th><th>Live</th><th></th></tr></thead><tbody>${products.map(p => html`<tr data-id="${p.id}"><td>${p.name}</td><td><input name="price" type="number" min="1" value="${p.price}"></td><td><div class="stock-cells">${Object.entries(p.stock).map(([k, n]) => html`<label><small>${k}</small><input class="n" name="s_${k}" data-size="${k}" type="number" min="0" value="${n}"></label>`)}</div></td><td><input type="checkbox" name="active" ${p.active ? 'checked' : ''} aria-label="Visible in store"></td><td><button class="btn btn-ghost sm" data-action="adm-prod" data-id="${p.id}">Save</button></td></tr>`)}</tbody></table></div>`));
+    render(el, shell(html`<div id="addProdHost"></div><div class="table-wrap"><table class="tbl wide"><thead><tr><th>Product</th><th>Price (₹)</th><th>Stock by size</th><th>Live</th><th></th></tr></thead><tbody>${products.map(p => html`<tr data-id="${p.id}"><td>${p.name}</td><td><input name="price" type="number" min="1" value="${p.price}"></td><td><div class="stock-cells">${Object.entries(p.stock).map(([k, n]) => html`<label><small>${k}</small><input class="n" name="s_${k}" data-size="${k}" type="number" min="0" value="${n}"></label>`)}</div></td><td><input type="checkbox" name="active" ${p.active ? 'checked' : ''} aria-label="Visible in store"></td><td><button class="btn btn-ghost sm" data-action="adm-prod" data-id="${p.id}">Save</button></td></tr>`)}</tbody></table></div>`));
+    addProduct($('#addProdHost', el), products, () => admin({ el, params, onLeave }));
     actions['adm-prod'] = async b => {
       const row = b.closest('tr'), v = n => row.querySelector(`[name=${n}]`), stock = {}; $$('[data-size]', row).forEach(i => { stock[i.dataset.size] = +i.value; });
       try { await patch('/admin/products/' + b.dataset.id, { price: +v('price').value, stock, active: v('active').checked }); toast('Product updated'); } catch (e) { toast(e.message, 'warn'); }

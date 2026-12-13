@@ -133,7 +133,7 @@ function build({ canView }) {
   /* --- public: tracking by tracking id --- */
   const byTracking = (req, res, next) => {
     const id = str(req.params.trackingId, 20).toUpperCase(), o = TRACKING_RE.test(id) ? db.prepare('SELECT o.*, u.name courier_name, u.phone courier_phone FROM orders o LEFT JOIN users u ON u.id=o.delivery_user_id WHERE o.tracking_id=?').get(id) : null;
-    if (!o) { logEvent('track_miss', 'info', req, { detail: id.slice(0, 20) }); return next(new Denied(404, 'We could not find that tracking ID. Check it and try again.')); }
+    if (!o) { logEvent('track_miss', 'info', req, { detail: id.slice(0, 20) }); return next(new Denied(404, 'We could not find that reference. Check it and try again.')); }
     req.order = o; next();
   };
   router.get('/track/:trackingId', limit('track-id', 30, 60000), byTracking, (req, res) => res.json({ order: publicView(req.order) }));

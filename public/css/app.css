@@ -1031,3 +1031,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (max-width:720px){.cour-row{grid-template-columns:1fr 1fr}.cour-row .grow{grid-column:1/-1}}
 #courierPanel.settings{max-width:980px;margin-top:18px}
 .ship-form .two{align-items:start}
+
+/* Admin → Products → Add new design */
+.add-prod{margin-bottom:22px}.add-prod>summary{cursor:pointer;font-weight:500;color:var(--plum);font-size:1.05rem}.add-prod[open]>summary{margin-bottom:16px}.add-prod .card-form{border:0;padding:0}
+.ap-thumbs{display:flex;flex-wrap:wrap;gap:10px}.ap-thumbs figure{margin:0;position:relative}.ap-thumbs img{width:90px;height:112px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.ap-thumbs button{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer}

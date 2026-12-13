@@ -64,10 +64,10 @@ export default async function product({ el, params, onLeave }) {
           <p id="pinOut" class="pin-out" aria-live="polite"></p></div>
 
         <div class="accs">
-          <details open><summary>Description ${icon('chevron')}</summary><div><p>${p.description}</p></div></details>
-          <details><summary>Details &amp; fit ${icon('chevron')}</summary><div><ul class="dots">${p.details.map(d => html`<li>${d}</li>`)}</ul></div></details>
-          <details><summary>What's included ${icon('chevron')}</summary><div><ul class="dots">${p.includes.map(d => html`<li>${d}</li>`)}</ul></div></details>
-          <details><summary>Care ${icon('chevron')}</summary><div><p>${p.care}</p></div></details>
+          ${p.description ? html`<details open><summary>Description ${icon('chevron')}</summary><div><p>${p.description}</p></div></details>` : ''}
+          ${p.details.length ? html`<details><summary>Details &amp; fit ${icon('chevron')}</summary><div><ul class="dots">${p.details.map(d => html`<li>${d}</li>`)}</ul></div></details>` : ''}
+          ${p.includes.length ? html`<details><summary>What's included ${icon('chevron')}</summary><div><ul class="dots">${p.includes.map(d => html`<li>${d}</li>`)}</ul></div></details>` : ''}
+          ${p.care ? html`<details><summary>Care ${icon('chevron')}</summary><div><p>${p.care}</p></div></details>` : ''}
           <details><summary>Shipping &amp; exchange ${icon('chevron')}</summary><div><p>Free shipping above ₹7,500, otherwise ₹199. Made-to-measure alterations add 2–3 working days. Unaltered pieces can be exchanged within 7 days of delivery. <a href="#/shipping">Read the full policy</a>.</p></div></details>
         </div>
       </div>

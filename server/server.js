@@ -6,6 +6,7 @@ const { db, tx, hashPassword, COUPONS, LOOKS, getSetting, setSetting } = require
 const fest = require('./festival-data');
 const FP = require('./festival-pricing');
 const mysqlDb = require('./mysql');
+const CATALOG = require('./catalog-admin');
 const SEC = require('./security');
 const secRoutes = require('./security-routes');
 const backup = require('./backup');
@@ -23,8 +24,11 @@ const STATUS_NOTE = T.NOTE;
 app.disable('x-powered-by');
 if (process.env.TRUST_PROXY || process.env.RENDER || process.env.VERCEL) app.set('trust proxy', process.env.TRUST_PROXY === undefined ? 1 : (/^\d+$/.test(process.env.TRUST_PROXY) ? Number(process.env.TRUST_PROXY) : process.env.TRUST_PROXY));
 app.use(SEC.headers());
+// product photos: before the monitor, rate limit and session lookup, so a page full of pictures costs little
+app.get('/media/:key', (req, res, next) => CATALOG.media(req, res, next));
 app.use(SEC.monitor);
 app.use('/api', SEC.guard);
+app.use('/api/admin/product-images', express.json({ limit: '800kb' }));   // one shrunk photo per request
 app.use(express.json({ limit: '100kb' }));
 app.use('/api', SEC.csrfGuard);
 
@@ -580,6 +584,7 @@ app.get('/api/admin/stats', needPerm('analytics'), (req, res) => {
 app.use('/api', T.build({ canView }));
 // courier shipment details (tracking number + link to the courier's own tracking page): see shipments.js
 app.use('/api', SHIP.build());
+app.use('/api', CATALOG.build({ shapeProduct }));
 app.get('/api/admin/products', needPerm('products'), (req, res) => res.json({ products: db.prepare('SELECT * FROM products ORDER BY sort,id').all().map(shapeProduct) }));
 app.patch('/api/admin/products/:id', needPerm('products'), (req, res, next) => {
   const row = db.prepare('SELECT * FROM products WHERE id=?').get(req.params.id);

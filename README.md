@@ -28,6 +28,9 @@ Originals are in `raw/`. From the project root, `python tools/cutout.py` (rembg)
 - `legacy/` holds the previous one-page site.
 - Contact details (shown on the contact page, footer and mobile menu): kumudgunjankumawat@gmail.com · +91 77425 84375 · Dewali, Udaipur. WhatsApp uses the same number (Admin → Settings).
 
+## Adding new designs
+In **Admin → Products → Add new design**, add up to 5 photos, name, price, category, stock by size and an optional description. Photos are shrunk in the browser, stored in the database and served from `/media/…`, so this also works on Vercel. New designs appear first in the shop with a **New** badge. To hide one, untick **Live** and save.
+
 ## Courier shipment tracking
 In **Admin → Orders → Manage → Shipment**, an admin chooses the courier, enters the tracking/consignment number and dispatch date, and saves. The order moves to **Shipped** when the lifecycle allows it, and the customer is told (in-app, plus email/SMS/WhatsApp where configured) with the courier's tracking link. Customers see the courier, number and dispatch date under **Account → Orders** and on the order page, with **Copy tracking ID** and **Track package** (opens the courier's own website in a new tab). There is no courier API or live tracking: the courier's site shows the scans.
 - **Who can change it:** admins only. Managers can see shipment details but not add or edit them (the old courier fields on the status form are admin-only too).

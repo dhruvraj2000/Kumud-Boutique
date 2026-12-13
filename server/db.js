@@ -301,13 +301,6 @@ function seed() {
   const hasProducts = db.prepare('SELECT COUNT(*) c FROM products').get().c;
   if (!hasProducts) {
     for (const p of PRODUCTS) insertProduct(p);
-    const rv = db.prepare('INSERT INTO reviews(product_id,author,rating,title,body) VALUES((SELECT id FROM products WHERE slug=?),?,?,?,?)');
-    rv.run('neel-indigo-tassel-lehenga', 'Ananya R.', 5, 'Looks like a dream in person', 'The ombré is even prettier than the photos and the tassels move beautifully when you twirl. The fit adjustment was done in two days.');
-    rv.run('neel-indigo-tassel-lehenga', 'Meera S.', 5, 'Wore it to a sangeet', 'So many compliments. The dupatta drapes really well and is light enough to dance in.');
-    rv.run('surkh-ajrakh-lehenga-set', 'Pooja K.', 5, 'Rich colours', 'Deep, earthy red with great print detail. Very comfortable for a full evening.');
-    rv.run('surkh-ajrakh-lehenga-set', 'Divya M.', 4, 'Lovely, size up if in between', 'Beautiful print and finishing. I would size up in the choli if you are between sizes.');
-    rv.run('safed-patchwork-lehenga-set', 'Riya T.', 5, 'Perfect for Navratri', 'Light, flowy and the patches are such a fun detail. Got so many questions about where it is from.');
-    rv.run('noir-bagh-blockprint-lehenga', 'Sana H.', 5, 'Elegant evening wear', 'The mirror waistband and sequin dupatta make it feel special without being heavy.');
   }
   const adminEmail = (process.env.ADMIN_EMAIL || 'admin@kumudboutique.com').toLowerCase();
   if (!db.prepare('SELECT 1 FROM users WHERE email=?').get(adminEmail)) {

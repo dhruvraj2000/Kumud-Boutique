@@ -50,6 +50,7 @@ export default async function product({ el, params, onLeave }) {
         </div>
         ${sold ? '' : html`<button class="btn btn-ghost btn-block" data-action="buy-now">Buy it now</button>`}
         ${waLink('x') ? html`<a class="wa-ask" id="waAsk" href="${waLink(`Hello The Kumud Boutique! I'd like to know more about the ${p.name}. ${pageUrl('#/product/' + p.slug)}`)}" target="_blank" rel="noopener">${icon('whatsapp')}<span><b>Ask about this piece on WhatsApp</b><small>Fit, fabric, custom colours — we usually reply within the hour</small></span></a>` : ''}
+        <a class="btn btn-ghost btn-block share-wa" href="https://wa.me/?text=${encodeURIComponent(`Look at this: ${p.name}, ${money(p.price)} at The Kumud Boutique ${pageUrl('#/product/' + p.slug)}`)}" target="_blank" rel="noopener">${icon('whatsapp')} Share with family on WhatsApp</a>
         ${twin && twin.inStock ? html`<section class="twin-box" aria-labelledby="twh">
           <div class="twin-art"><img src="${thumb(twin.images[0])}" alt="" width="600" height="750" loading="lazy"><span class="twin-badge">${icon('sparkle')} Twinning</span></div>
           <div class="twin-info"><p class="eyebrow">${p.kids ? 'Match with Mum' : 'Twin with your little one'}</p><h3 id="twh"><a href="#/product/${twin.slug}">${twin.name}</a></h3>
@@ -85,6 +86,8 @@ export default async function product({ el, params, onLeave }) {
 
     <section class="section-tight"><header class="sec-head row"><div><p class="eyebrow">Complete the look</p><h2>You may also love</h2></div><a class="link" href="#/shop">View all ${icon('arrow')}</a></header>
       <div class="grid">${related.map((r, i) => productCard(r, i))}</div></section>
+
+    <section class="section-tight" id="recent" hidden><header class="sec-head"><p class="eyebrow">Recently viewed</p><h2>You looked at these</h2></header><div class="grid"></div></section>
   </article>
 
   <div class="sticky-buy" id="stickyBuy" aria-hidden="true"><div class="wrap"><div><b>${p.name}</b><span>${money(p.price)}</span></div><button class="btn btn-primary" data-action="sticky-add" ${sold ? 'disabled' : ''}>${sold ? 'Sold out' : 'Add to bag'}</button></div></div>
@@ -168,6 +171,18 @@ export default async function product({ el, params, onLeave }) {
     $('#rvSum', el).innerHTML = html`<b>${avg()}</b>${stars(avg())}<small>${reviews.length} review${reviews.length > 1 ? 's' : ''}</small>`.s;
     rvForm.innerHTML = '<p class="ok-msg">Thank you — your review is live.</p>'; toast('Thanks for your review ✦');
   }, 'Submitting…');
+
+  /* ---- recently viewed (kept only in this browser) ---- */
+  let seen = [];
+  try { seen = JSON.parse(localStorage.getItem('kb_seen')) || []; localStorage.setItem('kb_seen', JSON.stringify([p.slug, ...seen.filter(x => x !== p.slug)].slice(0, 8))); } catch { /* storage unavailable */ }
+  seen = seen.filter(x => x !== p.slug);
+  if (seen.length) get('/products').then(({ products }) => {
+    const items = seen.map(x => products.find(q => q.slug === x)).filter(Boolean).slice(0, 4), box = $('#recent', el);
+    if (!items.length || !box) return;
+    $('.grid', box).innerHTML = html`${items.map((r, i) => productCard(r, i))}`.s;
+    $$('[data-reveal]', box).forEach(c => c.removeAttribute('data-reveal'));   // added after the page's scroll animations were set up
+    box.hidden = false;
+  }).catch(() => {});
 
   // structured data for search engines
   const ld = document.createElement('script'); ld.type = 'application/ld+json';

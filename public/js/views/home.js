@@ -12,12 +12,6 @@ const GOLDEN = [
   { src: '/assets/lookbook/golden-hour-twirl.webp', alt: 'Model twirling in a striped multicolour patchwork lehenga on a lakeside terrace at golden hour', title: 'The Twirl', text: 'Panels of colour that open like a fan the moment you spin.' },
   { src: '/assets/lookbook/golden-hour-portrait.webp', alt: 'Smiling model in a mirror-work choli and striped patchwork lehenga on a palace terrace at sunset', title: 'The Terrace', text: 'Mirror-work choli, black Kutch-embroidered panels and gold-striped hems.' }
 ];
-const RED = [
-  { src: '/assets/lookbook/red-edit-twirl.webp', alt: 'Model mid-twirl in a red and white lehenga with a red bandhani dupatta against a crimson backdrop', title: 'Mid-twirl', text: 'Red bandhani panels and a mirror-work hem that open as the skirt spins.' },
-  { src: '/assets/lookbook/red-edit-full.webp', alt: 'Smiling model with arms out in a full-circle red and white lehenga with a cowrie-tassel choli', title: 'Full circle', text: 'A cowrie-tassel choli and gold-bordered dupatta over a skirt cut wide for dancing.' },
-  { src: '/assets/lookbook/red-edit-detail.webp', alt: 'Close portrait of a model in a red bandhani dupatta with a gold border, silver jewellery and a cowrie-tassel choli', title: 'The details', text: 'Bandhani dots, gold borders, silver jewellery and cowrie tassels, up close.' },
-  { src: '/assets/lookbook/ajrakh-patchwork.webp', alt: 'Model seated in an Ajrakh halter choli and tasselled dupatta over a white skirt with block-printed patches', title: 'The Ajrakh set', text: 'Ajrakh choli and dupatta over soft white cotton, patched with block-printed squares.' }
-];
 
 // reusable photo viewer (Three.js liquid transition, plain images as fallback)
 const viewer = (cls, id, eyebrow, heading, items, cta) => html`
@@ -72,6 +66,11 @@ export default async function home({ el, onLeave }) {
   ${festivalSection()}
   ${festivalPicks(products)}
 
+  <section class="section wrap">
+    <header class="sec-head row" data-reveal><div><p class="eyebrow">The festive edit</p><h2>Signature pieces</h2></div><a class="link" href="#/shop">View all ${icon('arrow')}</a></header>
+    <div class="grid">${featured.map((p, i) => productCard(p, i))}</div>
+  </section>
+
   <section class="ad-anarkali wrap" aria-label="New: Rani Pink Anarkali">
     <div class="ad-card" data-reveal>
       <div class="ad-copy">
@@ -119,18 +118,6 @@ export default async function home({ el, onLeave }) {
       <div class="coll-info"><small>${String(i + 1).padStart(2, '0')}</small><h3>${c.name}</h3><p>${c.blurb}</p><span class="link">Explore ${icon('arrow')}</span></div></a>`)}</div>
   </section>
 
-  <section class="section wrap">
-    <header class="sec-head row" data-reveal><div><p class="eyebrow">The festive edit</p><h2>Signature pieces</h2></div><a class="link" href="#/shop">View all ${icon('arrow')}</a></header>
-    <div class="grid">${featured.map((p, i) => productCard(p, i))}</div>
-  </section>
-
-  <section class="wrap section">
-    <a class="ad-wide" href="#/product/rani-pink-tiered-anarkali" data-reveal>
-      <div class="ad-wide-art"><img src="/assets/lookbook/pink-anarkali-neckline.jpg" alt="Pearl-drop neckline and zari sleeve on the Rani Pink Anarkali" width="768" height="1024" loading="lazy" decoding="async"></div>
-      <div class="ad-wide-copy"><p class="eyebrow">Handwork you can see</p><h2>Every pearl, <em>stitched by hand.</em></h2><p>Gold gota, zari vines and pearl drops, finished at the neckline and sleeves of our Rani Pink Anarkali.</p><span class="btn btn-gold">Shop the anarkali ${icon('arrow')}</span></div>
-    </a>
-  </section>
-
   <section class="lb-teaser">
     <div class="wrap lbt-grid">
       <div class="lbt-copy" data-reveal><p class="eyebrow">The Lookbook</p><h2>Seen on <em>real</em> people.</h2>
@@ -141,8 +128,6 @@ export default async function home({ el, onLeave }) {
   </section>
 
   ${viewer('', 'golden', 'Golden Hour ✦ Udaipur', html`Made for the <em>last light</em> of the day.`, GOLDEN, ['#/lookbook', 'Open the lookbook'])}
-
-  ${viewer('red', 'red-edit', 'The Red Edit', html`Bandhani, mirrors &amp; a <em>full-circle</em> twirl.`, RED, ['#/shop', 'Shop the collection'])}
 
   <section class="gunnu-edit">
     <div class="wrap">
@@ -165,21 +150,6 @@ export default async function home({ el, onLeave }) {
       <div class="tb-art"><img src="/assets/products/white-patchwork-lehenga.webp" alt="Safed Patchwork lehenga set, with a matching mini set for girls" loading="lazy" width="1200" height="1500"></div>
       <div class="tb-copy"><p class="eyebrow">New ✦ Mother &amp; Daughter</p><h2>Twinning, made to measure.</h2><p>Matching sets for you and your little one${state.meta && state.meta.twinningPercent ? html` — <b>${state.meta.twinningPercent}% off</b> when you buy the pair` : ''}.</p><span class="btn btn-gold">Shop twinning ${icon('arrow')}</span></div>
     </a>
-  </section>
-
-  <section class="wrap section">
-    <a class="ad-strip" href="#/shop?category=Anarkali" data-reveal>
-      <img src="/assets/lookbook/pink-anarkali-sleeve.jpg" alt="" width="472" height="1024" loading="lazy" decoding="async">
-      <div><small>The Festive Anarkali edit</small><strong>Tiers, gold lace &amp; pearl drops — made to your measure.</strong></div>
-      <span class="btn btn-ghost">Explore ${icon('arrow')}</span>
-    </a>
-  </section>
-
-  <section class="wrap section">
-    <div class="cta-band" data-reveal>
-      <div><p class="eyebrow light">Meet the atelier</p><h2>Your design, our hands.</h2><p>Consult, co-design and get fitted by the studio that prints, cuts and finishes every piece.</p></div>
-      <div class="hero-cta"><a class="btn btn-gold" href="#/designer">The designer ${icon('arrow')}</a><a class="btn btn-ghost" href="#/custom">Custom design</a></div>
-    </div>
   </section>
 
   <section class="story">
@@ -220,18 +190,6 @@ export default async function home({ el, onLeave }) {
     </div>
   </section>
 
-  <section class="mirror">
-    <div class="wrap mirror-grid">
-      <div class="mirror-copy" data-reveal>
-        <p class="eyebrow light">Mirror work</p>
-        <h2>Tiny mirrors, <em>big light.</em></h2>
-        <p>Our Ajrakh and Kutch pieces are finished with mirror work that catches the light when you twirl. Move your cursor, or drag a finger, and watch them turn.</p>
-        <a class="btn btn-gold" href="#/shop?q=Mirror%20work">Shop mirror work ${icon('arrow')}</a>
-      </div>
-      <div class="mirror-fx" aria-hidden="true"></div>
-    </div>
-  </section>
-
   <section class="section wrap">${trustBar()}</section>
 
   ${reviews.length ? html`<section class="section wrap">
@@ -267,11 +225,6 @@ export default async function home({ el, onLeave }) {
         if (!ok) dz.hidden = true;
       }, { rootMargin: '400px' });
       io.observe(dz.querySelector('.dz-stage')); onLeave(() => io.disconnect());
-    }
-    const mirrors = el.querySelector('.mirror-fx');
-    if (mirrors && 'IntersectionObserver' in window) {
-      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); fx.mountMirrors(mirrors, onLeave); } }, { rootMargin: '300px' });
-      io.observe(mirrors); onLeave(() => io.disconnect());
     }
   }).catch(err => console.warn('3D visuals unavailable', err));
 
